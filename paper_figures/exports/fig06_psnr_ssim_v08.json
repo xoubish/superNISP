@@ -1,0 +1,77 @@
+{
+  "status": "Local exploratory PSNR and SSIM; supplementary review plot, not installed in manuscript",
+  "notebook": "06_model_comparison.ipynb",
+  "notebook_source_sha256": "f4f7b7a541c09316f31e82de9ab4c7409f72602d6e7ffe5784cdacbf0d62ac6d",
+  "visual_style": {
+    "version": "matisse-inspired-v02",
+    "font_family": [
+      "Nimbus Sans",
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "colors": {
+      "train": "#2455A4",
+      "validation": "#D9822B",
+      "test": "#23836F",
+      "native": "#555555",
+      "nisp": "#555555",
+      "bilinear": "#9C6543",
+      "bicubic": "#52A7C1",
+      "legacy": "#2455A4",
+      "sr": "#2455A4",
+      "direct5": "#23836F",
+      "diffusion": "#B58A16",
+      "diffusion_mean3": "#77649B",
+      "jwst": "#D9822B",
+      "reference": "#D9822B"
+    },
+    "markers": {
+      "native": "o",
+      "nisp": "o",
+      "bilinear": "D",
+      "bicubic": "v",
+      "legacy": "s",
+      "sr": "s",
+      "direct5": "^",
+      "diffusion": "o",
+      "diffusion_mean3": "P",
+      "jwst": "D",
+      "reference": "D"
+    },
+    "palette_inspiration": "Custom Matisse-inspired palette; not sampled from a specific artwork"
+  },
+  "helper_sha256": "76079852ed2f2df275c4715df8259d02794679af7c1bee345bc78953616471a4",
+  "inputs": {
+    "paper_figures/inputs/psnr_ssim_v01.json": "e942cd01c995a7ab35d37a626a01b4a8da23e89a137d34035e24faa8ad0f57e5"
+  },
+  "settings": {
+    "methods": [
+      "bilinear",
+      "bicubic",
+      "diffusion",
+      "diffusion_mean3",
+      "legacy",
+      "direct5"
+    ],
+    "regions": [
+      "all",
+      "source",
+      "outside"
+    ],
+    "objects": 2118,
+    "intensity": "Original signed, sky-subtracted linear MJy/sr in central 105x105 pixels; no rescaling, clipping, offset, flux fitting or noise subtraction.",
+    "data_range": "For each cutout, max(target[common_valid])-min(target[common_valid]); identical for every method and all three regions. No model-dependent ranges.",
+    "psnr": "20 log10(data_range / per-object regional RMSE); arithmetic mean of per-object dB, not PSNR of mean RMSE. All regional common-valid pixels included.",
+    "ssim": "scikit-image local SSIM: uniform 7x7 window, sample covariance, K1=0.01, K2=0.03. Average only centres whose entire window lies inside the selected region and common-valid support, including at image borders. Then average objects equally. Source/outside pixels are not zeroed. Invalid pixels are filled only for computation and cannot enter retained windows.",
+    "bootstrap": "2000 paired spatial-block bootstrap resamples, seed 20261017, over 18 blocks; equal object weighting; 95% percentile intervals. Paired score differences relative to bilinear saved."
+  },
+  "versions": {
+    "matplotlib": "3.9.4",
+    "pandas": "2.3.1"
+  },
+  "exports": {
+    "fig06_psnr_ssim_v08.pdf": "4511788c12d52c715ea090d7ab6a2c841bddd762eb73a4b5c5f7c8dcfd0d5f94",
+    "fig06_psnr_ssim_v08.svg": "5e638b36be633a15b3ba2f7f356735c085cabcab14f7f35cfb94e7bc4c45a264",
+    "fig06_psnr_ssim_v08.png": "53f7846fd511c8975b1a667dbbae4fc033fdb8a60414b3b4056f9d7f8b18379f"
+  }
+}

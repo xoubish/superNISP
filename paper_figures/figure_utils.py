@@ -28,7 +28,7 @@ _default_data = next((path for path in _data_candidates
                       if (path/'manifest.json').is_file() and (path/'objects.csv').is_file()),
                      _data_candidates[0])
 DATA=Path(os.environ.get('SUPERNISP_DATA',str(_default_data))).expanduser().resolve()
-STYLE_VERSION = 'matisse-inspired-v01'
+STYLE_VERSION = 'matisse-inspired-v02'  # v02: ECEB frame, inward ticks, no grids
 # Custom Matisse-inspired pigments: cobalt, green, ochre, umber and violet.
 # Artistic inspiration, not a canonical painting-derived or certified palette.
 # Color carries method identity; markers/line patterns provide redundant encoding.
@@ -44,28 +44,39 @@ ESTIMATOR_COLORS = dict(fixed='#D9822B',adaptive='#555555')
 
 
 def style(fontsize=9):
+    """ECEB/A&A layout: closed frame, inward ticks on all four sides, no grids.
+
+    Figures are drawn at their printed width, so sizes here are final sizes.
+    """
     mpl.rcParams.update({'font.family':'sans-serif','font.sans-serif':['Nimbus Sans','Arial','DejaVu Sans'],
         'font.size':fontsize,'axes.labelsize':fontsize,
-        'axes.titlesize':fontsize+1,'legend.fontsize':fontsize-1,'xtick.labelsize':fontsize-1,
-        'ytick.labelsize':fontsize-1,'axes.spines.top':False,'axes.spines.right':False,
-        'axes.linewidth':.7,'axes.edgecolor':'#777777','axes.labelcolor':INK,'text.color':INK,
-        'xtick.color':'#444444','ytick.color':'#444444','xtick.major.size':3,'ytick.major.size':3,
-        'xtick.major.width':.7,'ytick.major.width':.7,'axes.axisbelow':True,
+        'axes.titlesize':fontsize,'legend.fontsize':fontsize-1,'xtick.labelsize':fontsize-1,
+        'ytick.labelsize':fontsize-1,'axes.spines.top':True,'axes.spines.right':True,
+        'axes.linewidth':.8,'axes.edgecolor':INK,'axes.labelcolor':INK,'text.color':INK,
+        'xtick.color':INK,'ytick.color':INK,'xtick.direction':'in','ytick.direction':'in',
+        'xtick.top':True,'ytick.right':True,'xtick.major.size':3.5,'ytick.major.size':3.5,
+        'xtick.minor.size':2,'ytick.minor.size':2,'xtick.major.width':.8,'ytick.major.width':.8,
+        'xtick.minor.width':.6,'ytick.minor.width':.6,'axes.axisbelow':True,'axes.grid':False,
         'grid.color':GRID,'grid.linewidth':.65,'grid.alpha':1.,
-        'lines.linewidth':1.8,'lines.markersize':5,'savefig.dpi':240,'figure.dpi':120,
-        'legend.frameon':False,'legend.handlelength':2.4,'legend.labelspacing':.4,
+        'lines.linewidth':1.5,'lines.markersize':4.5,'savefig.dpi':300,'figure.dpi':120,
+        'legend.frameon':False,'legend.handlelength':2.2,'legend.labelspacing':.35,
         'mathtext.fontset':'custom','mathtext.rm':'Nimbus Sans',
         'mathtext.it':'Nimbus Sans:italic','mathtext.bf':'Nimbus Sans:bold',
         'pdf.fonttype':42,'ps.fonttype':42,'svg.fonttype':'none','axes.unicode_minus':True,
         'figure.facecolor':'white','axes.facecolor':'white'})
 
 
-def finish_axes(ax,grid='y'):
-    """White publication canvas, light guides, and restrained axes."""
+def finish_axes(ax,grid=None):
+    """White canvas and closed frame; A&A does not allow background grids."""
     ax.set_facecolor('white')
-    ax.grid(axis=grid,color=GRID,lw=.65,alpha=1.,zorder=0)
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
+    ax.grid(False)
+    for spine in ax.spines.values(): spine.set_visible(True)
+
+
+def thousands(value):
+    """Integer with thin-space grouping above four digits (ECEB style)."""
+    text=f'{int(value):d}'
+    return f'{int(value):,}'.replace(',','\u2009') if len(text)>4 else text
 
 
 def read_json(path): return json.loads(Path(path).read_text())

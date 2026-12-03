@@ -31,7 +31,7 @@
 
 \begin{document}
 
-\title{\Euclid\/: Deep-learning super-resolution of NISP imaging and its fidelity for galaxy shape measurement\thanks{This paper is published on behalf of the Euclid Consortium}}
+\title{\Euclid: Data Release (DR1) -- Deep-learning super-resolution of NISP imaging and its fidelity for galaxy shape measurement\thanks{This paper is published on behalf of the Euclid Consortium}}
 
 \include{authors}
    
@@ -40,7 +40,7 @@
 \Euclid\ is imaging of order a billion galaxies over 14\,000\,deg$^2$ in one broad visible band and three near-infrared bands.
 Weak lensing shapes are currently measured only in the visible images.
 Near-infrared shapes could eventually enlarge the source sample and extend it to higher redshift, but the near-infrared pixels are three times coarser than the visible ones.
-As a step toward that goal, we investigate whether learned super-resolution of the near-infrared images improves image fidelity and observed shapes while preserving sensitivity to applied shear.
+As a step towards that goal, we investigate whether learned super-resolution of the near-infrared images improves image fidelity and observed shapes while preserving sensitivity to applied shear.
 We train a conditional diffusion model and two residual-network variants on \Euclid\ \YE-band cutouts paired with JWST/NIRCam F115W images of the same COSMOS field at five times finer sampling, and evaluate them on a separate validation sample against the observed F115W images.
 The generative diffusion model retains about 90\% of the observed small-scale power, but pixel-by-pixel comparisons with the F115W images show that much of this structure is in the wrong place.
 The deterministic residual networks produce smoother images with 25\% lower reconstruction error and stronger spatial correlation with JWST.
@@ -61,21 +61,21 @@ Establishing calibrated shear accuracy will require realistic simulations and in
 \section{Introduction}
 \label{sc:intro}
 
-Weak gravitational lensing is one of the primary cosmological probes of Stage IV wide-field surveys \citep{Laureijs2011, Chang2013}, and its statistical precision places demanding requirements on the control of systematic errors.
-Shape measurement in particular has required a sustained, community-wide effort: successive blind challenges \citep{Heymans2006, Massey2007, Mandelbaum2015} and calibration frameworks based on image simulations and self-calibration \citep[e.g.,][]{Huff2017, Sheldon2017, EC_Congedo2024} have been devoted to measuring and removing biases in shape estimators.
+Weak gravitational lensing is one of the primary cosmological probes of Stage IV wide-field surveys \citep{Laureijs11, Chang2013}, and its statistical precision places demanding requirements on the control of systematic errors.
+Shape measurement in particular has required a sustained, community-wide effort: successive blind challenges \citep{Heymans2006, Massey2007, Mandelbaum2015} and calibration frameworks based on image simulations and self-calibration \citep[e.g.,][]{Huff2017, Sheldon2017, EP-Congedo} have been devoted to measuring and removing biases in shape estimators.
 For \Euclid, multiplicative shear biases must be controlled to $2\times10^{-3}$ \citep{Cropper2013}.
-This requirement is sensitive to the details of the galaxy population: replacing the morphologies in the \Euclid\ Flagship simulation with distributions learned from \Euclid\ imaging shifts the multiplicative bias at the percent level \citep{EC_ShapeDist2026}, five times the allowed budget.
+This requirement is sensitive to the details of the galaxy population: replacing the morphologies in the Euclid Flagship simulation with distributions learned from \Euclid\ imaging shifts the multiplicative bias at the per cent level \citep{EP-Jansen}, five times the allowed budget.
 Any new shape-measurement technique must therefore be tested for bias and calibrated on realistic simulations before its outputs can support cosmological inference.
 
 Deep learning has meanwhile become integral to astronomical data analysis, with applications ranging from image generation and outlier detection to photometric redshifts and deblending \citep{Arcelin2021, Hemmati2022, Sampson2024, Scognamiglio2025}.
-Super-resolution, the task of inferring high-resolution spatial information from lower-resolution inputs \citep{Anwar2019}, has been applied from radio interferometry to solar and ground-based optical imaging \citep[e.g.,][]{Dabbech_2022, Song2024, Sukurdeep2025}.
-\citet{park2024} used an efficient transformer to restore artificially degraded JWST galaxy images, improving the recovery of photometry and structural parameters.
-A closely related approach learns a mapping from lower- to higher-resolution images of the same galaxies: \citet{Hemmati2022} trained a conditional generative adversarial network on HST images degraded to Subaru/HSC quality to deblend ground-based galaxy images, and \citet{Kahn2026} applied the same type of network to HSC images with HST targets and reported improvements by factors of 2 to 10 in the accuracy of recovered morphological parameters.
+Super-resolution, the task of inferring high-resolution spatial information from lower-resolution inputs \citep{Anwar2019}, has been applied from radio interferometry to solar and ground-based optical imaging \citep[e.g.,][]{Dabbech_2022, Song2024, sukurdeep2025}.
+\citet{park2024} used an efficient transformer to restore artificially degraded \textit{James Webb} Space Telescope (JWST) galaxy images, improving the recovery of photometry and structural parameters.
+A closely related approach learns a mapping from lower- to higher-resolution images of the same galaxies: \citet{Hemmati2022} trained a conditional generative adversarial network on \HST\ (HST) images degraded to the quality of Subaru Hyper Suprime-Cam (HSC) to deblend ground-based galaxy images, and \citet{Kahn2026} applied the same type of network to HSC images with HST targets and reported improvements by factors of 2 to 10 in the accuracy of recovered morphological parameters.
 Space-based imaging of the same fields thus provides both the training target and an independent reference for judging what the reconstruction has recovered.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/sample_overview_v08.pdf}
+    \includegraphics[width=\textwidth]{figs/sample_overview_v09.pdf}
     \caption{Matched \Euclid\ NISP and JWST sample in COSMOS.
     (a) Positions of training (cobalt circles), validation (orange triangles), and test (green squares) galaxies, assigned by disjoint $3\arcmin$ sky blocks; the open square marks the region shown in (b).
     (b) NISP \YE\ ($0\farcs3$ pixels) and JWST F115W ($0\farcs06$ pixels) views of the $24\farcs3$ region marked in (a), on the same surface-brightness stretch.
@@ -84,55 +84,55 @@ Space-based imaging of the same fields thus provides both the training target an
 \end{figure*}
 
 \Euclid\ offers a natural setting for this approach.
-Its weak lensing shapes are measured in the visible band with VIS \citep[$0\farcs1$ pixels;][]{EuclidSkyVIS}, while the near-infrared imaging from NISP \citep[$0\farcs3$ pixels;][]{EuclidSkyNISP} is three times coarser in sampling and serves photometry and photometric redshifts rather than shape measurement.
+Its weak lensing shapes are measured in the visible band with the visible instrument \citep[VIS, with $0\farcs1$ pixels;][]{EuclidSkyVIS}, while the near-infrared imaging from the Near-Infrared Spectrometer and Photometer \citep[NISP, with $0\farcs3$ pixels;][]{EuclidSkyNISP} is three times coarser in sampling and serves photometry and photometric redshifts rather than shape measurement.
 Galaxies that are well detected in the near-infrared but lack usable VIS shapes, including red and high-redshift sources, are therefore excluded from the weak lensing sample.
-Studies with HST/CANDELS imaging have demonstrated the potential of near-infrared shapes: \citet{Lee2018} compared ellipticities in optical and near-infrared images degraded to survey quality, and \citet{Finner2023} examined WFC3-IR PSF modeling and weak lensing systematics, showing that pixel undersampling was a primary systematic for galaxy shape measurement.
+Studies with HST/CANDELS imaging have demonstrated the potential of near-infrared shapes: \citet{Lee2018} compared ellipticities in optical and near-infrared images degraded to survey quality, and \citet{Finner2023} examined point-spread function (PSF) modelling for WFC3-IR and systematic effects in weak lensing, showing that pixel undersampling was a primary systematic for galaxy shape measurement.
 Super-resolved NISP images could extend the range of galaxies with useful shapes, increasing the source density and redshift coverage available to lensing analyses.
-The same gain would serve galaxy science: at $z\gtrsim1$ the NISP bands sample rest-frame optical light and so trace the stellar mass distribution rather than individual star-forming regions, yet \Euclid\ morphological measurements, from S\'ersic fits to machine-learning classifications, are currently made on VIS imaging \citep[e.g.,][]{EC_Q1_Quilley2025, EC_Q1_Walmsley2025}.
-Sharper near-infrared images over the \Euclid\ Wide Survey would support measurements of structure, merger signatures, and blending for a vastly larger sample than space-based near-infrared imaging has covered to date.
+The same gain would serve galaxy science: at $z\gtrsim1$ the NISP bands sample rest-frame optical light and so trace the stellar mass distribution rather than individual star-forming regions, yet \Euclid\ morphological measurements, from S\'ersic fits to machine-learning classifications, are currently made on VIS imaging \citep[e.g.,][]{Q1-SP040, Q1-SP047}.
+Sharper near-infrared images over the Euclid Wide Survey (EWS) would support measurements of structure, merger signatures, and blending for a vastly larger sample than space-based near-infrared imaging has covered to date.
 
 This paper is a step in that direction, with weak lensing as the primary test case because it sets the most stringent requirements on measured shapes.
 We train deep-learning super-resolution models on \Euclid\ NISP images of the COSMOS field and evaluate them against overlapping JWST/NIRCam imaging, which provides a factor of five finer sampling and an independent reference for every galaxy (Sect.~\ref{sc:observations}).
-We compare a conditional diffusion model \citep{sohldickstein2015, Ho2020}, which generates images through successive denoising steps, with a residual network built from residual dense blocks \citep[RDB;][]{Zhang2018RDN, Wang2018}, which predicts an image in a single pass (Sect.~\ref{sc:methods}).
-We evaluate both on image fidelity, spatial structure, and observed ellipticity, examine how shape errors depend on input signal-to-noise, and test the response of the residual network to an applied shear in controlled simulations (Sects.~\ref{sc:measurement} and \ref{sc:results}).
-Section~\ref{sc:discussion} summarizes the results and the steps needed to extend them to the fainter near-infrared population and to calibrated shear measurement.
+We compare a conditional diffusion model \citep{sohldickstein2015, Ho2020}, which generates images through successive denoising steps, with a residual network built from residual dense blocks \citep[RDBs;][]{Zhang2018RDN, Wang2018}, which predicts an image in a single pass (Sect.~\ref{sc:methods}).
+We evaluate both on image fidelity, spatial structure, and observed ellipticity, examine how shape errors depend on input signal-to-noise ratio (S/N), and test the response of the residual network to an applied shear in controlled simulations (Sects.~\ref{sc:measurement} and \ref{sc:results}).
+Section~\ref{sc:discussion} summarises the results and the steps needed to extend them to the fainter near-infrared population and to calibrated shear measurement.
 
 \section{\label{sc:observations}Observations}
 
 We use \Euclid\ NISP \YE-band imaging \citep{EuclidSkyNISP} and overlapping JWST/NIRCam F115W imaging \citep{jwst_nircam} in the COSMOS field \citep{Scoville_2007}.
 The NISP images are four co-added stacks processed with the first-data-release (DR1) version of the NIR pipeline \citep{DR1-TP003} onto a grid of $0\farcs2967$ per pixel.
-The effective point-spread function (PSF) supplied with each stack has a FWHM of approximately $0\farcs46$, and the Wide Survey reaches a $5\,\sigma$ point-source depth of approximately 24.5\,AB in \YE\ \citep{EuclidSkyOverview}.
-The JWST images are COSMOS-Web F115W mosaics \citep[version 0.8, preceding the public data release of][]{Franco2025} at $0\farcs06$ per pixel, with a measured PSF FWHM of approximately $0\farcs056$ in F115W \citep{Zhuang2024} and a $5\,\sigma$ point-source depth of 26.7--27.4\,AB depending on exposure coverage \citep{Franco2025}.
+The effective PSF supplied with each stack has a full width at half maximum (FWHM) of approximately $0\farcs46$, and the EWS reaches a $5\,\sigma$ point-source depth of $\YE=24.5$ (AB) \citep{EuclidSkyOverview}.
+The JWST images are COSMOS-Web F115W mosaics \citep[version 0.8, preceding the public data release of][]{Franco2025} at $0\farcs06$ per pixel, with a measured PSF FWHM of approximately $0\farcs056$ in F115W \citep{Zhuang2024} and a $5\,\sigma$ point-source depth of 26.7--27.4 (AB) depending on exposure coverage \citep{Franco2025}.
 We use the $0\farcs06$ rather than the $0\farcs03$ mosaics because the NISP PSF, not the target sampling, limits the recoverable detail, and the coarser grid gives an integer $5\times$ ratio to the NISP pixel at a quarter of the output size.
 The overlap between the NISP stacks and the COSMOS-Web footprint covers approximately 0.5\,deg$^2$ (Fig.~\ref{fig:sample_overview}a).
 The \YE\ band (950--1212\,nm; \citealt{Schirmer-EP18}) and F115W (1013--1282\,nm) overlap but are not identical, so differences in stellar populations and dust contribute to differences between the images.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/sample_properties_v06.pdf}
+    \includegraphics[width=\textwidth]{figs/sample_properties_v07.pdf}
     \caption{ACS F814W magnitude (a) and photometric redshift (b) of the training (solid cobalt), validation (dash-dotted orange), and test (dashed green) samples.
-    Gray shading shows the parent COSMOS2020 catalog with $F814W<25$ and no other cuts.
-    Each histogram is normalized to unit area over all valid values, including those outside the plotted range; galaxies without a valid measurement are excluded.}
+    Grey shading shows the parent COSMOS2020 catalogue with F814W $<25$ and no other cuts.
+    Each histogram is normalised to unit area over all valid values, including those outside the plotted range; galaxies without a valid measurement are excluded.}
     \label{fig:sample_properties}
 \end{figure*}
 
-We select COSMOS2020 Classic galaxy-class objects \citep[\texttt{lp\_type}$=0$;][]{cosmos2020_classic} with ACS F814W AB magnitude $<25$, EAZY photometric redshift $0.01<\zph<3$, and $4<\texttt{FLUX\_RADIUS}<500$ catalog pixels, where the radius encloses half of the flux in the PSF-homogenized $K_s$ image.
+We select COSMOS2020 Classic galaxy-class objects \citep[\texttt{lp\_type}$=0$;][]{cosmos2020_classic} with ACS F814W AB magnitude $<25$, \texttt{EAZY} photometric redshift $0.01<\zph<3$, and $4<\texttt{FLUX\_RADIUS}<500$ catalogue pixels, where the radius encloses half of the flux in the PSF-homogenised $K_{\rm s}$ image.
 The magnitude threshold follows the approximate $riz<25$ \Euclid-depth selection of \citet[Sect.~5.2]{shooby_calibration}, with F814W as an optical-band proxy.
 These cuts define a sample for resolved-morphology analysis; they do not implement a survey-specific shape-quality selection.
 
 The inputs comprise four NISP \YE-band stacks and 19 F115W mosaics, of which all four stacks and 18 mosaics contribute accepted galaxies.
 Of the 127\,162 COSMOS2020 galaxy-class objects within the overlap region, 39\,024 satisfy the selection above; the extraction retains 22\,810 paired galaxies after coverage, pixel-quality, and spatial-buffer cuts (Sect.~\ref{sc:preprocessing}).
 We assign disjoint $3\arcmin$ sky blocks to training, validation, and test subsets, excluding galaxies within $10\arcsec$ of block boundaries, which gives 17\,816 training, 2118 validation, and 2876 test galaxies.
-Training data fit the model weights and normalization scales.
+Training data fit the model weights and normalisation scales.
 Validation data select the checkpoint of each model, decide among the trained variants, guide the design of the measurement protocol, and enter every comparison reported below; the architectures and training settings were fixed before the full runs, informed by short pilot runs that also used validation galaxies.
 The test sample is held out and used to confirm the main results (Sect.~\ref{sc:test}).
 
 The paired sample is small compared with the imaging to which the trained models can be applied, because only the NISP image is needed at inference; the JWST reference enters only through training and evaluation.
-DR1 covers approximately 1900\,deg$^2$ of the Wide Survey, corresponding to of order $10^{8}$ galaxies, processed with the same pipeline version as the COSMOS stacks used here, so the trained networks should transfer to the full release with at most a brief fine-tuning on the released COSMOS products.
+DR1 covers approximately 1900\,deg$^2$ of the EWS, corresponding to of order $10^{8}$ galaxies, processed with the same pipeline version as the COSMOS stacks used here, so the trained networks should transfer to the full release with at most a brief fine-tuning on the released COSMOS products.
 Later releases will extend the same procedure to the full 14\,000\,deg$^2$ survey.
 
 Figure~\ref{fig:sample_overview} shows the block assignment across the field and an example NISP--JWST pair.
-Figure~\ref{fig:sample_properties} compares the magnitude and redshift distributions of the three subsets with the parent catalog: the three subsets are consistent with one another and follow the parent distribution in magnitude, while the $\zph<3$ cut removes the high-redshift tail of the parent sample.
+Figure~\ref{fig:sample_properties} compares the magnitude and redshift distributions of the three subsets with the parent catalogue: the three subsets are consistent with one another and follow the parent distribution in magnitude, while the $\zph<3$ cut removes the high-redshift tail of the parent sample.
 
 For each galaxy we extract a $41\times41$ NISP cutout and construct a $205\times205$ target image over the same approximately $12\arcsec$ field, sampling the sky five times more finely than the NISP input.
 The finer sampling does not mean the targets have that resolution: they retain the JWST PSF, the mosaic resampling, and the interpolation described in Sect.~\ref{sc:preprocessing}.
@@ -143,7 +143,7 @@ We therefore evaluate reconstructions against the observed F115W images rather t
 We compare a conditional diffusion model and two variants of a residual convolutional network for reconstructing JWST F115W images from NISP \YE-band observations.
 The two families differ in what they are trained to produce.
 The diffusion model is generative: it learns the distribution of JWST images consistent with a given NISP input and draws a sample from it through repeated updates starting from random noise, so different random starts give different plausible reconstructions.
-The residual networks are deterministic: each predicts a single image in one pass, and training with an absolute-error loss drives that prediction toward a central estimate of the possible JWST images, which tends to smooth away detail that the NISP input does not constrain.
+The residual networks are deterministic: each predicts a single image in one pass, and training with an absolute-error loss drives that prediction towards a central estimate of the possible JWST images, which tends to smooth away detail that the NISP input does not constrain.
 A generative model can therefore produce sharper images and a deterministic model smoother ones; which is preferable depends on whether the task rewards realistic fine structure or pixel-by-pixel accuracy.
 All models learn from the paired training images, so their outputs depend on both the NISP measurements and the galaxy population in the training sample.
 This section describes the data preparation, the two architectures, and their training; Sect.~\ref{sc:measurement} describes how the reconstructions are evaluated.
@@ -154,18 +154,18 @@ This section describes the data preparation, the two architectures, and their tr
 We construct paired cutouts using the COSMOS2020 coordinates and the world coordinate system (WCS) of each mosaic.
 The NISP cutout contains $41\times41$ native pixels, extracted with \texttt{Astropy} \citep{astropy_latest} without rotation or interpolation.
 We define a $205\times205$ output grid with the same footprint and orientation, subdividing each NISP pixel into $5\times5$ target pixels of approximately $0\farcs06$.
-Each target pixel is mapped through both WCS solutions to the JWST mosaic and its surface brightness is obtained by bilinear interpolation \citep{scipy}.
+Each target pixel is mapped through both WCS solutions to the JWST mosaic and its surface brightness is obtained by bilinear interpolation with \texttt{SciPy} \citep{scipy}.
 We apply no additional shifts fitted from the galaxy images, so residual astrometric offsets between the two surveys can contribute to reconstruction differences.
 
 A NISP pixel is valid when its science value is finite, its data-quality flag is zero, and its supplied root-mean-square (RMS) uncertainty is finite and positive.
-The COSMOS JWST mosaics carry no weight or error extensions, so a JWST pixel is valid when its science value is finite and nonzero.
+The COSMOS JWST mosaics carry no weight or error extensions, so a JWST pixel is valid when its science value is finite and non-zero.
 An interpolated target pixel is valid only when all contributing source pixels are valid.
 We require at least 95\% valid pixels in each cutout and complete coverage of the central $5\times5$ NISP pixels.
 
 We estimate and subtract a constant background per image from the sigma-clipped median of the pixels outside a central square of $21\times21$ NISP pixels (about $6\farcs2$).
 NISP fluxes are converted to MJy\,sr$^{-1}$ using the local pixel solid angle; JWST images are already in these units.
 Each band is then divided by a fixed scale determined from the training set alone: the median NISP pixel RMS (0.02307\,MJy\,sr$^{-1}$) and the median JWST outer-region standard deviation (0.01365\,MJy\,sr$^{-1}$).
-Individual galaxies are not normalized by their own flux, so the networks see surface brightness and noise on a common absolute scale.
+Individual galaxies are not normalised by their own flux, so the networks see surface brightness and noise on a common absolute scale.
 Invalid pixels are set to zero after scaling, and negative intensities are retained.
 All image and shape comparisons in Sects.~\ref{sc:measurement} and \ref{sc:results} are made on background-subtracted intensities in MJy\,sr$^{-1}$, after inverting this scaling (and, for the diffusion model, the transformation of Sect.~\ref{sc:diffusion_model}) and without clipping.
 
@@ -174,8 +174,8 @@ All image and shape comparisons in Sects.~\ref{sc:measurement} and \ref{sc:resul
     \includegraphics[width=\textwidth]{figs/diffusion_architecture_v06.pdf}
     \caption{Diffusion model.
     (a) Training: a known amount of noise is added to the transformed JWST target, and the network is trained to predict the velocity $v_t$; the loss uses valid target pixels only.
-    (b) The conditional U-Net, with the number of feature maps per stage; the NISP image, its validity mask, and the noise level modulate every block through FiLM.
-    (c) Generation: 50 DDIM updates from a Gaussian field produce a $205\times205$ F115W estimate.}
+    (b) The conditional U-Net, with the number of feature maps per stage; the NISP image, its validity mask, and the noise level modulate every block through feature-wise linear modulation (FiLM).
+    (c) Generation: 50 denoising diffusion implicit model (DDIM) updates from a Gaussian field produce a $205\times205$ F115W estimate.}
     \label{fig:diff_model}
 \end{figure*}
 
@@ -193,21 +193,21 @@ It is inverted before evaluation.
 
 The network is a U-Net: a convolutional encoder--decoder that halves the image resolution in successive stages and then restores it; the encoder levels contain 32, 64, and 128 feature maps, with a central stage of 128 and a symmetric decoder (Fig.~\ref{fig:diff_model}b).
 Skip connections pass encoder features to the corresponding decoder level, and each stage contains two residual blocks.
-The noisy image is the only input channel; the NISP image, its validity map, and the current noise level modulate the features of every stage through learned rescalings and offsets (FiLM; \citealt{Perez2017}).
+The noisy image is the only input channel; the NISP image, its validity map, and the current noise level modulate the features of every stage through learned rescalings and offsets, known as feature-wise linear modulation \citep[FiLM;][]{Perez2017}.
 Images are padded from 205 to 208 pixels internally, so that the three halvings of resolution in the encoder are exact, and cropped on output.
 
 For each training pair we sample one of 1000 noise levels from a cosine schedule \citep{Nichol2021}, which spaces the levels so that the signal is removed gradually rather than mostly in the first steps.
-Writing the transformed target as $x_0$ and a standard Gaussian field as $\epsilon$, the noisy image at step $t$ and the quantity the network is trained to predict \citep[the velocity parameterization of][]{Salimans2022} are
+Writing the transformed target as $x_0$ and a standard Gaussian field as $\epsilon$, the noisy image at step $t$ and the quantity the network is trained to predict \citep[the velocity parameterisation of][]{Salimans2022} are
 \begin{equation}
-    x_t=a_t x_0+b_t\epsilon, \qquad v_t=a_t\epsilon-b_t x_0,
+    x_t=a_t x_0+b_t\epsilon, \qquad v_t=a_t\epsilon-b_t x_0\;,
 \end{equation}
 where $a_t=\sqrt{\bar\alpha_t}$, $b_t=\sqrt{1-\bar\alpha_t}$, and $\bar\alpha_t$ is the fraction of signal variance retained at step $t$.
 From the prediction $\hat v_t$, the reconstructed target is $\hat x_0=a_t x_t-b_t\hat v_t$.
-We minimize
+We minimise
 \begin{equation}
     \mathcal{L}_{\rm diff}
     =\left\langle(\hat v_t-v_t)^2\right\rangle_V
-    +0.1\left\langle|\hat x_0-x_0|\right\rangle_V,
+    +0.1\left\langle|\hat x_0-x_0|\right\rangle_V\;,
 \end{equation}
 where $\langle\cdot\rangle_V$ averages over valid JWST pixels within each galaxy and then over the batch, in the transformed coordinates.
 
@@ -218,9 +218,9 @@ No further noise is added during generation, so a fixed initial field gives a re
     \centering
     \includegraphics[width=\textwidth]{figs/residual_architecture_v06.pdf}
     \caption{Residual networks.
-    (a) Shared feature extraction: eight RDB blocks, edge filtering, and channel weighting.
+    (a) Shared feature extraction: eight residual dense blocks (RDBs), edge filtering, and channel weighting.
     (b) Enlargement paths: ResNet enlarges twice by $2\times$ to $164\times164$ and resizes to $205\times205$; ResNet-D5 enlarges directly by $5\times$.
-    (c) An RDB block; plus symbols denote addition.}
+    (c) A single RDB; plus symbols denote addition.}
     \label{fig:resnet_model}
 \end{figure*}
 
@@ -233,10 +233,10 @@ We compare two variants with the same feature extraction and different enlargeme
 
 Feature extraction (Fig.~\ref{fig:resnet_model}a) combines residual learning \citep{ResNet} with the dense reuse of intermediate features used in image super-resolution \citep{Zhang2018RDN, Wang2018}.
 In residual learning, each block predicts a correction that is added to its own input rather than replacing it, which keeps deep networks trainable and lets the layers concentrate on the difference between input and target; in a dense block, each convolution also receives the outputs of all earlier convolutions in the block.
-An initial convolution produces 64 feature maps, which pass through eight RDB blocks (Fig.~\ref{fig:resnet_model}c).
-Within each block, four $3\times3$ convolutions with leaky ReLU activation (slope 0.2) each add 32 feature maps to the accumulated input, a fifth combines them into 64 maps, and the result is added to the block input without rescaling.
+An initial convolution produces 64 feature maps, which pass through eight RDBs (Fig.~\ref{fig:resnet_model}c).
+Within each block, four $3\times3$ convolutions with leaky rectified linear unit (ReLU) activation (slope 0.2) each add 32 feature maps to the accumulated input, a fifth combines them into 64 maps, and the result is added to the block input without rescaling.
 After the eight blocks, a convolution combines the features and a long skip adds back the initial maps. 
-A further module applies a fixed $3\times3$ Laplacian filter to each of the 64 feature maps, adds the response to the features, and processes the result with learned convolutions, which emphasizes the sharp transitions that super-resolution must recover; channel weights computed from each map's mean response \citep{hu2019} then rescale the maps before enlargement.
+A further module applies a fixed $3\times3$ Laplacian filter to each of the 64 feature maps, adds the response to the features, and processes the result with learned convolutions, which emphasises the sharp transitions that super-resolution must recover; channel weights computed from each map's mean response \citep{hu2019} then rescale the maps before enlargement.
 
 Both enlargement paths (Fig.~\ref{fig:resnet_model}b) use pixel shuffling, in which a convolution predicts extra feature maps that are rearranged onto a finer grid \citep{Shi2016PixelShuffle}.
 ResNet doubles the grid twice, from 41 to 82 to 164 pixels, predicts an image, and resizes it bilinearly to $205\times205$ inside the network, so that the loss is evaluated on the target grid.
@@ -252,22 +252,22 @@ It acts on linear intensity, whereas the diffusion loss acts in asinh coordinate
 
 All three models use the same 17\,816 training galaxies and a budget of 50 epochs at batch size eight (111\,350 updates).
 We apply random $90\degr$ rotations and reflections consistently to each paired batch; validation images are not augmented.
-Training uses the Adam optimizer with a one-cycle learning-rate schedule, in which the rate rises to a peak of $10^{-4}$ and then decays to near zero by the end of training.
+Training uses the Adam optimiser with a one-cycle learning-rate schedule, in which the rate rises to a peak of $10^{-4}$ and then decays to near zero by the end of training.
 All losses exclude invalid target pixels and average over the valid pixels of each galaxy before averaging over the batch, so that each galaxy has equal weight.
-Table~\ref{tab:training_settings} summarizes the settings.
+Table~\ref{tab:training_settings} summarises the settings.
 The models differ in size and generation cost, so the same number of updates does not mean the same computation.
-On a single NVIDIA L40S GPU per model, training took 1.2\,h for ResNet, 1.4\,h for ResNet-D5, and 3.8\,h for the diffusion model, and producing one reconstruction takes 0.5\,ms for ResNet and 125\,ms for a 50-step diffusion draw.
+On a single NVIDIA L40S graphics processing unit (GPU) per model, training took 1.2\,h for ResNet, 1.4\,h for ResNet-D5, and 3.8\,h for the diffusion model, and producing one reconstruction takes 0.5\,ms for ResNet and 125\,ms for a 50-step diffusion draw.
 
 We select the checkpoint with the lowest validation mean absolute image error.
 For the residual networks this uses all 2118 validation galaxies.
 For diffusion, where generation requires 50 network evaluations per galaxy, we monitor a fixed random subset of 256 validation galaxies with fixed initial noise fields; the selected checkpoint is then evaluated on the full validation sample like the other models.
 Shape measurements are not used for checkpoint selection.
 
-Three further experiments test how sensitive the results are to random initialization and training choices.
+Three further experiments test how sensitive the results are to random initialisation and training choices.
 First, to assess the variation of the diffusion output with its initial noise field, we generate three independently seeded images per validation galaxy and also evaluate their mean in linear surface brightness as a separate reconstruction.
 Second, to assess the variation between training runs, we repeat the full ResNet training with two additional seeds, keeping everything else fixed; the original checkpoint was designated the main model before these runs.
-Third, we tested four ten-epoch continuations of the selected ResNet: a control that continues with the original loss; a loss that gives equal weight to errors inside and outside the source region defined in Sect.~\ref{sc:regional_structure}; and two variants that receive the NISP RMS map, validity mask, and stack effective PSF as additional inputs through a three-convolution side branch on the first layer whose final convolution is initialized to zero, so that each continuation starts by reproducing the parent model exactly.
-One of these two variants additionally receives the difference between a Tikhonov-regularized deconvolution of the NISP image by the stack PSF (regularization 0.05, normalized to conserve flux) and the NISP image itself.
+Third, we tested four ten-epoch continuations of the selected ResNet: a control that continues with the original loss; a loss that gives equal weight to errors inside and outside the source region defined in Sect.~\ref{sc:regional_structure}; and two variants that receive the NISP RMS map, validity mask, and stack effective PSF as additional inputs through a three-convolution side branch on the first layer whose final convolution is initialised to zero, so that each continuation starts by reproducing the parent model exactly.
+One of these two variants additionally receives the difference between a Tikhonov-regularised deconvolution of the NISP image by the stack PSF (regularisation 0.05, normalised to conserve flux) and the NISP image itself.
 The outcome of these experiments is reported in Sect.~\ref{sc:resnet_selection}.
 
 \begin{table*}[t]
@@ -286,31 +286,31 @@ The outcome of these experiments is reported in Sect.~\ref{sc:resnet_selection}.
         Training objective & $v$ MSE + $0.1\,x_0$ MAE & Image MAE & Image MAE \\
         Gradient-norm limit & 1 & None & None \\
         Checkpoint-selection galaxies & 256 & 2118 & 2118 \\
-        Training noise levels & 1000 (cosine schedule) & --- & --- \\
+        Training noise levels & 1000 (cosine schedule) & \dots & \dots \\
         Generation & 50 DDIM updates & Single pass & Single pass \\
-        Inference time per galaxy & 125 ms & 0.5 ms & 0.6 ms \\
+        Inference time per galaxy & 125\,ms & 0.5\,ms & 0.6\,ms \\
         Selected checkpoint & Epoch 35 & Epoch 49 & Epoch 49 \\
         \hline
         Training galaxies & \multicolumn{3}{c}{17\,816} \\
         Batch size & \multicolumn{3}{c}{8} \\
         Training budget & \multicolumn{3}{c}{50 epochs; 111\,350 updates} \\
-        Optimizer & \multicolumn{3}{c}{Adam; no weight decay} \\
+        Optimiser & \multicolumn{3}{c}{Adam; no weight decay} \\
         Learning-rate schedule & \multicolumn{3}{c}{One-cycle; maximum $10^{-4}$; 30\% rise, then cosine decay} \\
         Checkpoint criterion & \multicolumn{3}{c}{Lowest validation mean absolute image error} \\
         Hardware & \multicolumn{3}{c}{One NVIDIA L40S GPU per model} \\
         \hline
     \end{tabular}
-    \tablefoot{All losses average valid pixels per galaxy before averaging galaxies. $I$ is the background-subtracted intensity divided by the training-set scale.
+    \tablefoot{All losses average valid pixels per galaxy before averaging galaxies. $I$ is the background-subtracted intensity divided by the training-set scale; MSE and MAE are the mean squared and mean absolute errors.
     Inference time is per galaxy on one L40S GPU; the diffusion value is for a single 50-step draw.}
 \end{table*}
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/galaxy_examples_v08.pdf}
-    \caption{Five validation fields: (a) an isolated galaxy, (b) a close projected pair, (c) a face-on disk, (d) overlapping extended sources, and (e) a crowded field.
+    \includegraphics[width=\textwidth]{figs/galaxy_examples_v09.pdf}
+    \caption{Five validation fields: (a) an isolated galaxy, (b) a close projected pair, (c) a face-on disc, (d) overlapping extended sources, and (e) a crowded field.
     Columns: native NISP \YE, JWST F115W, bilinear interpolation of NISP, and the diffusion, ResNet, and ResNet-D5 reconstructions.
     Each row spans approximately $6\farcs3$ on a common asinh stretch; scale bars are $2\arcsec$.
-    Diffusion shows one realization.
+    Diffusion shows one realisation.
     The selection is illustrative.}
     \label{fig:galaxy_examples}
 \end{figure*}
@@ -328,9 +328,9 @@ All comparisons in Sect.~\ref{sc:results} therefore measure agreement with the o
 
 We measure reconstruction errors in the central $105\times105$ target pixels (approximately $6\farcs3$) of all 2118 validation objects, separately within and outside source regions.
 Source masks are defined from the JWST reference alone and shared by all methods.
-We smooth the full $205\times205$ reference with a Gaussian of $\sigma=1$ target pixel, estimate the sky level and noise as the sigma-clipped median and standard deviation of smoothed pixels 70--95 target pixels from the center, and detect connected regions of at least ten pixels that lie more than $2\sigma$ above that median.
+We smooth the full $205\times205$ reference with a Gaussian of $\sigma=1$ target pixel, estimate the sky level and noise as the sigma-clipped median and standard deviation of smoothed pixels 70--95 target pixels from the centre, and detect connected regions of at least ten pixels that lie more than $2\,\sigma$ above that median.
 We fill holes in these regions and dilate them by three pixels before cropping to the central $105\times105$ pixels.
-Errors are the per-object RMSE in signed, background-subtracted intensity, averaged over galaxies with equal weight.
+Errors are the per-object RMS error (RMSE) in signed, background-subtracted intensity, averaged over galaxies with equal weight.
 
 Pixel errors alone do not distinguish a reconstruction that lacks fine structure from one that places fine structure in the wrong place.
 To separate the amount of spatial variation from its agreement with the reference, we compute two-dimensional Fourier transforms of each region.
@@ -339,7 +339,7 @@ We then average the transforms within annuli of spatial frequency $k$.
 We report the ratio of model to reference power and the signed correlation
 \begin{equation}
  r(k)=\frac{\mathrm{Re}\langle F_{\rm model} F_{\rm JWST}^{*}\rangle_k}
- {\sqrt{\langle |F_{\rm model}|^2\rangle_k\langle |F_{\rm JWST}|^2\rangle_k}},
+ {\sqrt{\langle |F_{\rm model}|^2\rangle_k\langle |F_{\rm JWST}|^2\rangle_k}}\;,
 \end{equation}
 where $\langle\cdot\rangle_k$ averages over the annulus.
 Because the transform requires every pixel, these statistics use the 1363 cutouts with no invalid pixels; we report the geometric mean of per-object power ratios and the arithmetic mean of per-object correlations.
@@ -349,19 +349,19 @@ The reference power spectra include noise but do not include noise subtraction, 
 \subsection{Fixed weighted moments}
 \label{sc:fixed_moments}
 
-Our primary shape diagnostic uses a circular Gaussian weight of width $\sigma=10$ target pixels, truncated at radius 25 target pixels (approximately $0\farcs6$ and $1\farcs5$), fixed at the cutout center, that is, at the catalog position.
+Our primary shape diagnostic uses a circular Gaussian weight of width $\sigma=10$ target pixels, truncated at radius 25 target pixels (approximately $0\farcs6$ and $1\farcs5$), fixed at the cutout centre, that is, at the catalogue position.
 For intensity $I_p$ and weight $w_p$ at position $\boldsymbol{r}_p$,
 \begin{equation}
     F_w=\sum_p w_p I_p, \qquad
-    \bar{\boldsymbol{r}}=\frac{\sum_p w_p I_p\boldsymbol{r}_p}{F_w},
+    \bar{\boldsymbol{r}}=\frac{\sum_p w_p I_p\boldsymbol{r}_p}{F_w}\;,
 \end{equation}
 \begin{equation}
-    Q_{ij}=\frac{\sum_p w_p I_p(r_{p,i}-\bar r_i)(r_{p,j}-\bar r_j)}{F_w},
+    Q_{ij}=\frac{\sum_p w_p I_p(r_{p,i}-\bar r_i)(r_{p,j}-\bar r_j)}{F_w}\;,
 \end{equation}
 and the ellipticity components are
 \begin{equation}
     e_1=\frac{Q_{xx}-Q_{yy}}{Q_{xx}+Q_{yy}}, \qquad
-    e_2=\frac{2Q_{xy}}{Q_{xx}+Q_{yy}}.
+    e_2=\frac{2Q_{xy}}{Q_{xx}+Q_{yy}}\;.
     \label{eq:ellipticity}
 \end{equation}
 Native NISP positions are expressed in target-pixel units so that the weight has the same angular size at both samplings.
@@ -374,7 +374,7 @@ Negative pixels remain in the sums.
 As an independent estimator we use \texttt{GalSim}
 \texttt{FindAdaptiveMom} \citep{galsim}, which iteratively fits an elliptical Gaussian weight, centroid, and size, without PSF correction.
 The crop is a square of 105 target pixels (21 native pixels) and the initial size is ten target pixels. 
-Fits with nonpositive size or amplitude, nonfinite outputs, or a centroid displacement exceeding ten target pixels are rejected.
+Fits with non-positive size or amplitude, non-finite outputs, or a centroid displacement exceeding ten target pixels are rejected.
 Because the two estimators weight the light differently, each method is compared with a JWST reference measured by the same estimator.
 
 \subsection{Paired errors and uncertainties}
@@ -385,26 +385,28 @@ We call this the common sample and report its size alongside each result.
 For $N$ galaxies, the component error is
 \begin{equation}
     {\rm RMSE}_e=\left[\frac{1}{2N}\sum_{n=1}^{N}
-    \left(\Delta e_{1,n}^2+\Delta e_{2,n}^2\right)\right]^{1/2},
+    \left(\Delta e_{1,n}^2+\Delta e_{2,n}^2\right)\right]^{1/2}\;,
 \end{equation}
-where $\Delta e_i=e_i^{\rm prediction}-e_i^{\rm JWST}$, and the improvement relative to a baseline is $100[1-{\rm RMSE}_e({\rm model})/{\rm RMSE}_e({\rm baseline})]$ percent.
+where $\Delta e_i=e_i^{\rm prediction}-e_i^{\rm JWST}$, and the improvement relative to a baseline is $100[1-{\rm RMSE}_e({\rm model})/{\rm RMSE}_e({\rm baseline})]$ per cent.
 We also fit the slope of measured against reference ellipticity, with both components pooled, using the Theil--Sen estimator over $|e_{\mathrm{JWST}}|<0.5$; a slope below unity indicates that the image underestimates the reference ellipticity, as expected when the coarser PSF and sampling round off the light distribution.
 
 We estimate uncertainties with a spatial block bootstrap.
-The 18 sky blocks of $3\arcmin$ are drawn with replacement to form a resampled dataset, keeping all galaxies and methods within a block together so that both terms of each ratio use the same draws.
+The 18 sky blocks of $3\arcmin$ are drawn with replacement to form a resampled data set, keeping all galaxies and methods within a block together so that both terms of each ratio use the same draws.
 We repeat this 2000 times (500 for the slopes) and quote the 2.5th to 97.5th percentiles as 95\% intervals.
 These intervals are conditional on the COSMOS field, the selected models, and the common sample; they do not include variation across training seeds.
 
-For the dependence on input signal-to-noise (S/N), we define a proxy as the Gaussian-weighted NISP flux divided by the quadrature sum of the weighted pixel RMS values, with weight width two native pixels truncated at five.
+For the dependence on input S/N, we define a proxy as the Gaussian-weighted NISP flux divided by the quadrature sum of the weighted pixel RMS values, with weight width two native pixels truncated at five.
 The proxy neglects correlated noise.
 Bins are $(-\infty,5)$, $[5,10)$, $[10,20)$, $[20,50)$, and $[50,\infty)$.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/model_comparison_v07.pdf}
+    \includegraphics[width=\textwidth]{figs/model_comparison_v08.pdf}
     \caption{Reconstruction accuracy and spatial structure in JWST-defined source (filled circles, solid curves) and outside-source (open squares, dashed curves) regions of the validation sample. 
     \emph{Left}: mean per-object RMSE against JWST F115W.
-    \emph{Middle}: geometric mean model/reference power ratio. \emph{Right}: mean signed Fourier correlation.
+    \emph{Middle}: geometric mean model/reference power ratio.
+    \emph{Right}: mean signed Fourier correlation.
+    Angular scale decreases to the right.
     Whiskers and bands are 95\% spatial-block intervals.
     The dotted line marks twice the NISP pixel scale ($0\farcs59$).}
     \label{fig:pixel_comp}
@@ -414,7 +416,7 @@ Bins are $(-\infty,5)$, $[5,10)$, $[10,20)$, $[20,50)$, and $[50,\infty)$.
 \label{sc:robustness_method}
 
 We test how sensitive the ResNet shape results are to 21 variations of the measurement, all chosen before inspecting the results.
-Starting from the nominal fixed-moment setup, we vary the Gaussian weight width (8 or 12 target pixels), the aperture radius (20 or 30 pixels), and the center ($\pm2$ pixels along either axis).
+Starting from the nominal fixed-moment setup, we vary the Gaussian weight width (8 or 12 target pixels), the aperture radius (20 or 30 pixels), and the centre ($\pm2$ pixels along either axis).
 We also shift the background level of the NISP, reconstructed, or JWST images by $\pm0.1$ times the outer-region RMS.
 For adaptive moments, we use a larger 155-pixel crop or a larger initial size of 15 pixels.
 Finally, we add Gaussian noise of 0.25 times the NISP RMS to the input before reconstructing, in three trials with fixed random seeds.
@@ -429,18 +431,18 @@ We therefore test sensitivity to a known applied shear using synthetic exponenti
 The grid contains half-light radii $0\farcs18$, $0\farcs35$, and $0\farcs65$, input S/N of 20, 50, and 100, and noiseless inputs at the S/N $=50$ flux.
 We define input S/N with the same Gaussian-weighted proxy as for the observed galaxies (Sect.~\ref{sc:paired}), assuming uniform pixel noise of 0.028\,MJy\,sr$^{-1}$.
 For each S/N we set the galaxy flux from the noiseless, unsheared profile after PSF convolution, and keep that flux fixed across all shears and orientations.
-Each galaxy has intrinsic distortion 0.35, in the convention of Eq.~(\ref{eq:ellipticity}), at eight orientations; noisy cells use four noise realizations per orientation.
+Each galaxy has intrinsic distortion 0.35, in the convention of Eq.~(\ref{eq:ellipticity}), at eight orientations; noisy cells use four noise realisations per orientation.
 Native images are convolved with each of the four supplied NISP \YE\ stack effective PSFs, which include the pixel response, and sampled at the NISP pixel scale.
 A noiseless high-resolution control uses a Gaussian PSF of FWHM $0\farcs08$ on the target grid; it is an illustrative control, not a JWST simulation.
 
-For each orientation and noise realization we render the galaxy unsheared and with reduced shear $g_j=\pm0.01$ along each axis ($j=1,2$), reusing the same noise across shear branches and PSFs.
+For each orientation and noise realisation we render the galaxy unsheared and with reduced shear $g_j=\pm0.01$ along each axis ($j=1,2$), reusing the same noise across shear branches and PSFs.
 We measure adaptive distortions on native NISP, ResNet, and the control, keep the objects successful in all branches, and form
 \begin{equation}
- R_{ij}=\frac{\langle e_i\rangle_{g_j=+0.01}-\langle e_i\rangle_{g_j=-0.01}}{0.02}.
+ R_{ij}=\frac{\langle e_i\rangle_{g_j=+0.01}-\langle e_i\rangle_{g_j=-0.01}}{0.02}\;.
  \label{eq:shear_response}
 \end{equation}
 Because Eq.~(\ref{eq:shear_response}) is a central difference, terms of even order in $g$ cancel, and with $|g|=0.01$, typical of cosmic shear, the remaining error is of order $g^2\sim10^{-4}$ relative to the response.
-We report $\mathrm{tr}(R)/\mathrm{tr}(R_{\rm intrinsic})$, where $R_{\rm intrinsic}$ is computed in the same way from the intrinsic distortions sheared analytically, without PSF, pixelization, or noise.
+We report $\mathrm{tr}(R)/\mathrm{tr}(R_{\rm intrinsic})$, where $R_{\rm intrinsic}$ is computed in the same way from the intrinsic distortions sheared analytically, without PSF, pixelisation, or noise.
 A value of unity means that the full intrinsic shear sensitivity is retained, and smaller values measure the signal lost to the PSF, sampling, noise, or reconstruction.
 The four per-PSF ratios are averaged equally.
 This pilot provides point estimates without uncertainty intervals and does not include the selection response needed for shear calibration.
@@ -464,11 +466,11 @@ The residual networks recover the source separation and overall morphology of th
         Method & \multicolumn{2}{c}{RMSE (MJy\,sr$^{-1}$)} & \multicolumn{2}{c}{Source, 6--15 px} \\
         & Source & Outside & Power & Corr. \\
         \hline
-        Bilinear & 0.111 & --- & --- & --- \\
+        Bilinear & 0.111 & \dots & \dots & \dots \\
         Diffusion, single & 0.0812 & 0.0182 & 0.91 & 0.60 \\
-        Diffusion, mean of 3 & 0.0696 & 0.0157 & --- & --- \\
+        Diffusion, mean of 3 & 0.0696 & 0.0157 & \dots & \dots \\
         ResNet & 0.0602 & 0.0140 & 0.42 & 0.74 \\
-        ResNet-D5 & 0.0592 & 0.0140 & --- & --- \\
+        ResNet-D5 & 0.0592 & 0.0140 & \dots & \dots \\
         \hline
     \end{tabular}
     \tablefoot{RMSE is the mean of per-object values over 2118 galaxies in the central $105\times105$ target pixels.
@@ -476,13 +478,13 @@ The residual networks recover the source separation and overall morphology of th
 \end{table}
 
 Figure~\ref{fig:pixel_comp} and Table~\ref{tab:regional} compare all methods on the same pixels.
-The residual networks have the lowest source and outside-source RMSE, roughly 25\% below a single diffusion realization and 45\% below bilinear interpolation.
-Averaging three diffusion realizations reduces its error but does not close the gap.
+The residual networks have the lowest source and outside-source RMSE, roughly 25\% below a single diffusion realisation and 45\% below bilinear interpolation.
+Averaging three diffusion realisations reduces its error but does not close the gap.
 
 The spectral panels show the complementary trade-off anticipated in Sect.~\ref{sc:methods}.
-At wavelengths of 6--15 target pixels, a single diffusion realization retains about 90\% of the observed source power but with a signed correlation of 0.60, whereas ResNet retains about 40\% of the power with a correlation of 0.74.
+At wavelengths of 6--15 target pixels, a single diffusion realisation retains about 90\% of the observed source power but with a signed correlation of 0.60, whereas ResNet retains about 40\% of the power with a correlation of 0.74.
 Diffusion thus produces more fine-scale structure, but less of it is in the right place; the residual networks produce smoother images that are better aligned with the reference.
-Averaging diffusion realizations moves it toward the residual behavior, with lower power and higher correlation, as expected when samples from a distribution are averaged toward its center.
+Averaging diffusion realisations moves it towards the residual behaviour, with lower power and higher correlation, as expected when samples from a distribution are averaged towards its centre.
 Neither family recovers the full observed fine-scale power.
 
 \subsection{Shape preservation}
@@ -490,9 +492,9 @@ Neither family recovers the full observed fine-scale power.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/shape_hexbin_v07.pdf}
-    \caption{Observed ellipticity of native NISP, a single diffusion realization, ResNet, and ResNet-D5 (columns) against the same measurement on JWST F115W, for fixed weighted moments (top) and adaptive moments (bottom).
-    Both components $e_1$ and $e_2$ are pooled for each galaxy in the common sample (1446 fixed, 1498 adaptive, of 2118); hexagons use a shared logarithmic count scale, and isolated single measurements are small dots.
+    \includegraphics[width=\textwidth]{figs/shape_hexbin_v08.pdf}
+    \caption{Observed ellipticity of native NISP, a single diffusion realisation, ResNet, and ResNet-D5 (columns) against the same measurement on JWST F115W, for fixed weighted moments (top) and adaptive moments (bottom).
+    Both components, $e_1$ and $e_2$, are pooled for each galaxy in the common sample (1446 fixed, 1498 adaptive, of 2118); hexagons use a shared logarithmic count scale, and isolated single measurements are small dots.
     Dashed: 1:1.
     Solid: Theil--Sen fit over $|e_{\mathrm{JWST}}|<0.5$.
     Each panel lists the slope and the RMSE about the 1:1 line.}
@@ -509,7 +511,7 @@ Figure~\ref{fig:ellipticity_comp} compares the ellipticity of each image with th
 For fixed weighted moments, native NISP has the shallowest slope over $|e_{\mathrm{JWST}}|<0.5$, 0.68 (95\% interval 0.66--0.70), as expected from its broader PSF and coarser sampling, with an RMSE about the 1:1 line of 0.201.
 Both residual networks have a slope of 0.80 (0.77--0.83) and an RMSE of 0.162, an error 19.3\% (16.6--21.9\%) lower than native NISP.
 For adaptive moments, native NISP has a slope of 0.61 (0.58--0.64) and an RMSE of 0.242, while the residual networks have a slope of 0.73 (0.71--0.75) and an RMSE of 0.217, an error 10.6\% (7.3--13.2\%) lower.
-The Theil--Sen slope summarizes the relation for the bulk of galaxies with $|e_{\mathrm{JWST}}|<0.5$, where the density of measurements is highest, and is not a model of the full relation.
+The Theil--Sen slope summarises the relation for the bulk of galaxies with $|e_{\mathrm{JWST}}|<0.5$, where the density of measurements is highest, and is not a model of the full relation.
 The most elongated galaxies carry little weight in the fit and may depart from it, consistent with the tail of large errors discussed below.
 The residual-network gain comes from both the steeper relation and a narrower error distribution.
 With fixed moments, the median and 68th percentile of $|\Delta e|$ fall from 0.086 and 0.144 to 0.060 and 0.106, reductions of 30\% and 26\%.
@@ -520,12 +522,12 @@ On the 1098 galaxies measurable in all variations, the nominal reduction is 19.0
 Background offsets have the largest effect: subtracting 0.1 outer-region RMS from the reconstruction lowers its successful measurements from 1786 to 1544 of 2118 and, on each scenario's own common sample, the RMSE reduction from 19.6\% to 10.7\%.
 The size of the improvement depends on the estimator, the background treatment, and which galaxies are retained.
 
-\subsection{Shape recovery versus input signal-to-noise}
+\subsection{Shape recovery versus input S/N}
 \label{sc:shape_snr}
 
 Figure~\ref{fig:shape_snr} shows that both residual networks reduce shape error relative to native NISP in every S/N bin and for both estimators.
 For ResNet the reduction grows from 19.9\% (13.8--25.3\%) with fixed moments and 7.8\% (3.2--11.4\%) with adaptive moments at S/N $<5$ to 63.0\% (57.3--68.3\%) and 39.8\% (29.1--47.6\%) at S/N $\geq50$; ResNet-D5 behaves similarly.
-A single diffusion realization is worse than native NISP below S/N 20 under both estimators and reaches 38.5\% (26.6--47.2\%) with fixed moments in the highest bin.
+A single diffusion realisation is worse than native NISP below S/N 20 under both estimators and reaches 38.5\% (26.6--47.2\%) with fixed moments in the highest bin.
 At low S/N the input constrains the shape only weakly, so the fine structure sampled by the diffusion model adds scatter rather than information.
 
 The low-S/N bins are a selected subset: only 29\% of fields enter the fixed-moment comparison and 47\% the adaptive one in the lowest bin, because the comparison requires a successful measurement in every image.
@@ -533,11 +535,11 @@ The trend with S/N is descriptive, since size, brightness, crowding, and redshif
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/shape_dependence_v04.pdf}
-    \caption{Shape recovery versus input NISP S/N. 
-    Left and middle: reduction in ellipticity-component RMSE relative to native NISP for fixed weighted and adaptive moments; ochre circles, cobalt squares, and green triangles are a single diffusion realization, ResNet, and ResNet-D5. 
+    \includegraphics[width=\textwidth]{figs/shape_dependence_v05.pdf}
+    \caption{Shape recovery versus input NISP S/N.
+    Reduction in ellipticity-component RMSE relative to native NISP for (a) fixed weighted and (b) adaptive moments.
     Whiskers are 95\% spatial-block intervals; lines guide the eye.
-    \emph{Right}: fraction of attempted fields in the common sample for fixed (solid orange) and adaptive (hatched charcoal) moments, with counts above the bars and attempted numbers below.}
+    (c) Fraction of attempted fields in the common sample for fixed (solid orange) and adaptive (hatched grey) moments, with counts above the bars and attempted numbers below the bin labels.}
     \label{fig:shape_snr}
 \end{figure*}
 
@@ -593,15 +595,15 @@ Developing the method on the validation sample therefore did not inflate its res
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/shear_response_v06.pdf}
-    \caption{Normalized shear response $\mathrm{tr}(R)/\mathrm{tr}(R_{\rm intrinsic})$ of observed adaptive shapes for exponential galaxies with half-light radii $0\farcs18$ (a) and $0\farcs35$ (b), averaged over the four NISP effective PSFs.
+    \includegraphics[width=\textwidth]{figs/shear_response_v07.pdf}
+    \caption{Normalised shear response $\mathrm{tr}(R)/\mathrm{tr}(R_{\rm intrinsic})$ of observed adaptive shapes for exponential galaxies with half-light radii $0\farcs18$ (a) and $0\farcs35$ (b), averaged over the four NISP effective PSFs.
     Charcoal circles: native NISP; cobalt squares: ResNet; orange diamonds: noiseless high-resolution control.
     The dotted line marks the intrinsic response.
     Points are estimates without uncertainty intervals.}
     \label{fig:shear_response}
 \end{figure*}
 
-Figure~\ref{fig:shear_response} shows a higher normalized shear response, $\mathrm{tr}(R)/\mathrm{tr}(R_{\rm intrinsic})$ from Eq.~(\ref{eq:shear_response}), for ResNet than for native NISP in all six displayed size and S/N combinations.
+Figure~\ref{fig:shear_response} shows a higher normalised shear response, $\mathrm{tr}(R)/\mathrm{tr}(R_{\rm intrinsic})$ from Eq.~(\ref{eq:shear_response}), for ResNet than for native NISP in all six displayed size and S/N combinations.
 At S/N 100 the ratios are 0.80 and 0.89 for ResNet at half-light radii $0\farcs18$ and $0\farcs35$, against 0.42 and 0.64 for native NISP and 0.91 and 0.97 for the high-resolution control.
 ResNet thus retains more of the applied distortion for compact galaxies, but remains below both the intrinsic and control responses.
 
@@ -610,49 +612,49 @@ At half-light radius $0\farcs65$, not shown in the figure, and S/N 20 the ResNet
 Noiseless-input ResNet responses are 0.81, 0.92, and 0.95 at the three radii.
 Because the noiseless ResNet response at $0\farcs65$ (0.95) exceeds that of native NISP at every S/N, the low-S/N deficit arises from noise rather than from resolution.
 A likely cause is that large galaxies at low S/N have low surface brightness, so a network trained on absolute error suppresses faint extended light that it cannot distinguish from noise, reducing the measured response.
-These are point estimates from 32 realizations per cell, so differences of a few hundredths may also reflect sampling noise.
-These simulations are idealized: the galaxies are isolated exponential profiles at a fixed sub-pixel position, the pixel noise is uncorrelated, and the response is computed only from galaxies measured successfully in every shear branch.
+These are point estimates from 32 realisations per cell, so differences of a few hundredths may also reflect sampling noise.
+These simulations are idealised: the galaxies are isolated exponential profiles at a fixed sub-pixel position, the pixel noise is uncorrelated, and the response is computed only from galaxies measured successfully in every shear branch.
 
 \section{\label{sc:discussion}Discussion and summary}
 
 The residual networks achieve lower image errors and stronger spatial correlation with the observed JWST reference, while diffusion retains more small-scale power (Fig.~\ref{fig:pixel_comp}).
 A sharper image is therefore not necessarily a more accurate one: the diffusion model adds fine-scale variation that often does not match the reference, as expected from a generative model that draws one plausible image rather than a central estimate (Sect.~\ref{sc:methods}).
 For the measurements tested here, accuracy pixel by pixel is what matters, and the residual reconstructions are more accurate under every tested metric, although their reduced power shows that some observed detail is smoothed away.
-The diffusion model retains a distinct use that we have not exploited: the spread among independent realizations gives a per-pixel estimate of what the NISP input leaves undetermined, which a single deterministic prediction cannot provide.
+The diffusion model retains a distinct use that we have not exploited: the spread among independent realisations gives a per-pixel estimate of what the NISP input leaves undetermined, which a single deterministic prediction cannot provide.
 Repeated training runs and the continuation experiments support the original ResNet as a reproducible and adequate choice; the small fixed-moment shape gain from PSF and noise conditioning merits further study with more varied PSFs.
 
 The residual network is also the practical choice at survey scale.
-At 0.5\,ms per galaxy on one GPU, the order $10^{8}$ galaxies of DR1 (Sect.~\ref{sc:observations}) can be reconstructed in about half a day, whereas 50-step diffusion at 125\,ms per draw would require several months, before any averaging over realizations.
+At 0.5\,ms per galaxy on one GPU, the order $10^{8}$ galaxies of DR1 (Sect.~\ref{sc:observations}) can be reconstructed in about half a day, whereas 50-step diffusion at 125\,ms per draw would require several months, before any averaging over realisations.
 
 The shape comparisons and controlled simulations show two useful consequences of reconstruction: observed ellipticities agree more closely with JWST, and compact simulated galaxies retain more sensitivity to an applied shear.
 Both gains have limits: low-S/N shape comparisons include only the subset of galaxies measurable in every image, and the largest simulated galaxies at low S/N show no response improvement.
 As stated in Sect.~\ref{sc:measurement}, these are comparisons between observed images in different bands, and the cross-band slopes are not multiplicative shear calibration factors.
 Reaching the \Euclid\ requirement on multiplicative bias \citep{Cropper2013} would require a validated treatment of measurement and selection response across realistic morphologies, sizes, noise, blends, and spatially varying PSFs.
-That calibration is sensitive to the assumed galaxy morphologies \citep{EC_ShapeDist2026}, which matters even more for a learned reconstruction, because its output depends on the training population as well as on the input image.
+That calibration is sensitive to the assumed galaxy morphologies \citep{EP-Jansen}, which matters even more for a learned reconstruction, because its output depends on the training population as well as on the input image.
 
 The scope of the sample also limits the conclusions. 
 Our galaxies lie in one COSMOS field and satisfy F814W $<25$ and $\zph<3$, so the results do not yet demonstrate performance on the optically fainter population.
-The simulations point the same way: the shear response of large galaxies at low S/N is not improved by reconstruction, and the shape gains on observed galaxies are smallest at low S/N, so extending near-infrared shapes to the faint population will likely require training that better preserves low-surface-brightness emission.
+The simulations point the same way: the shear response of large galaxies at low S/N is not improved by reconstruction, and the shape gains on observed galaxies are smallest at low S/N, so extending near-infrared shapes to the faint population will probably require training that better preserves low-surface-brightness emission.
 Because we used the validation sample to choose checkpoints, select models, and design the measurements, we confirmed the main results on a separate test sample that played no part in those choices; the results agree (Sect.~\ref{sc:test}).
 Tests across fields and populations are the natural next step.
 Future work should also quantify residual astrometric offsets and the effective PSFs of the input, target, and reconstructed images, which determine how image differences translate into morphological errors.
 
 The improvements also motivate applications beyond cosmic shear.
-As noted in Sect.~\ref{sc:intro}, the NISP bands trace rest-frame optical light at $z\gtrsim1$, so sharper near-infrared images bear directly on measurements of galaxy structure, merger signatures, and blending over the Wide Survey.
-Residual networks have been used to identify strong-lens candidates in the DESI Legacy Imaging Surveys \citep{Huang_et_al_2021}, and learned reconstruction has been explored for deblending and sharpening \citep{superres_1, Reiman_Gohre_2019, Arcelin2021, Hemmati2022, superres_2}.
-Each such task would need its own labeled sample and performance measure.
+As noted in Sect.~\ref{sc:intro}, the NISP bands trace rest-frame optical light at $z\gtrsim1$, so sharper near-infrared images bear directly on measurements of galaxy structure, merger signatures, and blending over the EWS.
+Residual networks have been used to identify strong-lens candidates in the DESI Legacy Imaging Surveys \citep{Huang_et_al_2021}, and learned reconstruction has been explored for deblending and sharpening \citep{superres_1, Reiman_Gohre_2019, Arcelin2021, Hemmati2022, Dabbech_2022}.
+Each such task would need its own labelled sample and performance measure.
 
 In summary, learned reconstruction improves the fidelity of NISP imaging to the observed JWST F115W reference.
 Residual networks give lower image errors and stronger spatial correlation than the tested diffusion model, and the original ResNet reduces the observed ellipticity-component RMSE by approximately 19\% with fixed weighted moments and 11\% with adaptive moments.
 Independent training runs reproduce its image errors, and controlled simulations show increased shear response for compact galaxies under the NISP effective PSFs.
 These results support ResNet as a practical starting point for extracting more structural information from NISP imaging across the \Euclid\ survey.
-Realistic simulations of instrumental, noise, and selection effects are the next steps toward using these reconstructions for morphological and weak lensing science.
+Realistic simulations of instrumental, noise, and selection effects are the next steps towards using these reconstructions for morphological and weak lensing science.
 
 \section*{Data and code availability}
 
 The \Euclid\ NISP stacks used here were processed with the DR1 version of the NIR pipeline; the corresponding public products are part of the first \Euclid\ data release \citep{DR1-TP001, DR1cite}.
 The JWST images are COSMOS-Web version 0.8 mosaics; the public COSMOS-Web data release\footnote{\url{https://cosmos2025.iap.fr/}} \citep{Franco2025} provides the same field at the same pixel scales with updated processing.
-The sample selection uses the public COSMOS2020 Classic catalog \citep{cosmos2020_classic}.
+The sample selection uses the public COSMOS2020 Classic catalogue \citep{cosmos2020_classic}.
 The trained model weights, the code for preparing the paired sample, training the networks, and reproducing the analyses and figures, and the full training and evaluation logs will be released publicly with publication.
 
 \begin{acknowledgements}

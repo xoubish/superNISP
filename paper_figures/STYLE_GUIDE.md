@@ -1,12 +1,18 @@
 # Shared scientific figure style
 
-The active Figures 1–9 use `matisse-inspired-v01` in `figure_utils.py`.
+The active Figures 1–9 use `matisse-inspired-v02` in `figure_utils.py`.
 The palette takes its direction from Matisse's use of saturated pigments:
 cobalt, deep green, ochre, and warm earth accents. It is a custom palette,
 not a canonical Matisse scheme or a sampling of a particular artwork.
 Pink and bright red categorical colors were removed at the user's request.
 
 ## Typography and layout
+
+ECEB/A&A requirements (style `matisse-inspired-v02`, 2026-12-03): draw every
+figure at its printed width (7.2 in for two-column figures) with 9 pt labels and
+8 pt ticks/legends; closed frame with inward ticks on all four sides; no
+background grids; units in square brackets with exponents (`[MJy sr$^{-1}$]`);
+thin-space thousands via `figure_utils.thousands`.
 
 Use Nimbus Sans for labels, ticks, legends, annotations, and mathematical
 notation. PDF fonts are embedded; SVG text remains editable. Keep the background

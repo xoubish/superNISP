@@ -1,0 +1,73 @@
+{
+  "status": "Companion residual review sheet; same objects, checkpoints and crops as Figure 5",
+  "notebook": "05_galaxy_examples.ipynb",
+  "notebook_source_sha256": "323fc23e81c073f33e529960b011f2046b544270aada32a867f9708838f0aad9",
+  "visual_style": {
+    "version": "matisse-inspired-v02",
+    "font_family": [
+      "Nimbus Sans",
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "colors": {
+      "train": "#2455A4",
+      "validation": "#D9822B",
+      "test": "#23836F",
+      "native": "#555555",
+      "nisp": "#555555",
+      "bilinear": "#9C6543",
+      "bicubic": "#52A7C1",
+      "legacy": "#2455A4",
+      "sr": "#2455A4",
+      "direct5": "#23836F",
+      "diffusion": "#B58A16",
+      "diffusion_mean3": "#77649B",
+      "jwst": "#D9822B",
+      "reference": "#D9822B"
+    },
+    "markers": {
+      "native": "o",
+      "nisp": "o",
+      "bilinear": "D",
+      "bicubic": "v",
+      "legacy": "s",
+      "sr": "s",
+      "direct5": "^",
+      "diffusion": "o",
+      "diffusion_mean3": "P",
+      "jwst": "D",
+      "reference": "D"
+    },
+    "palette_inspiration": "Custom Matisse-inspired palette; not sampled from a specific artwork"
+  },
+  "helper_sha256": "76079852ed2f2df275c4715df8259d02794679af7c1bee345bc78953616471a4",
+  "inputs": {
+    "paper_figures/inputs/galaxy_examples_v06.npz": "9dfb86b096b25e089c9960e08c4cfd764f3a2e12268379e1b4becae307923d70",
+    "paper_figures/inputs/galaxy_examples_v06.json": "89fed9f0e3a70e7a03998fcf9dd410e60a698adc69e2c2f983323d8ba1319c2e"
+  },
+  "settings": {
+    "predictions": [
+      "bilinear",
+      "diffusion",
+      "legacy",
+      "direct5"
+    ],
+    "crop_native": 21,
+    "residual_limits": [
+      0.0720306309342384,
+      0.2642436736106844,
+      0.7651405345916583,
+      0.35364739494323666,
+      0.2848195767402622
+    ]
+  },
+  "versions": {
+    "matplotlib": "3.9.4",
+    "pandas": "2.3.1"
+  },
+  "exports": {
+    "fig05_galaxy_residuals_v09.pdf": "cdfc284f6045d19a82235bc931a50709d644cb559831a3eaa9e99e2cd25c43ef",
+    "fig05_galaxy_residuals_v09.svg": "235df40b1c51cd56f055ac39dacb75bae7fe4c719b16b56e9b6823e1a6506474",
+    "fig05_galaxy_residuals_v09.png": "127c7b5d3f8507643e7856c1cd0488a4e0bef66d7d1ef2b3232870cd48865c5d"
+  }
+}
