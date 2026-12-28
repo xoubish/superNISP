@@ -360,6 +360,26 @@ Two caveats:
   cached ellipticities that still use the old shared mask, with only the
   coverage flag dropped; the variant images are not cached.
 
+## Matched-weight test (2026-12-28)
+
+ACS F814W shape columns for COSMOS2020 Classic were read from IRSA TAP (table
+`cosmos2020c`) into `catalog/cosmos2020c_acs_shapes_f814w_lt25p1.csv`
+(git-ignored). Script `code/analyze_matched_weight.py`, output
+`paper/diagnostics/matched_weight_f814w_v01.json`. Weight width: quadrature
+sum of sqrt(A*B) in F814W and the NISP PSF Gaussian width; median 0.27 arcsec.
+
+| | Fixed 0.6 arcsec | Matched |
+|---|---|---|
+| Measurable in JWST, native, ResNet (of 2118) | 1749 | 2081 |
+| ResNet gain, all | 19.4% (17.0-21.8) | 14.9% (11.9-17.5) |
+| On the 1741 accepted by both | 19.5% | 16.8% |
+| Slope, native to ResNet | 0.67 to 0.78 | 0.49 to 0.70 |
+| Gain by S/N bin (<5, 5-10, 10-20, 20-50, >=50) | 21 / 17 / 17 / 32 / 65% | 11 / 14 / 32 / 49 / 72% |
+
+The F814W size tracks the JWST adaptive size only moderately (rank
+correlation 0.48, median ratio 0.84). In the manuscript this is described in
+the robustness method and reported after the robustness results in Sect. 5.2.
+
 ## Draft reply to Henk
 
 > Dear Henk,
@@ -383,7 +403,12 @@ Two caveats:
 > 2118 in JWST, 250 in native NISP, 66 in the reconstruction) have a
 > non-positive flux or a second-moment matrix that is not positive definite.
 > All have S/N below 10: our weight is fixed at 0.6 arcsec, about three times
-> the typical galaxy size, so noise dominates.
+> the typical galaxy size, so noise dominates. We kept it fixed so that every
+> image is measured identically and no JWST size enters the NISP measurement,
+> and the paper now says so. As a check we also matched the weight to each
+> galaxy's HST F814W size: 98% of the galaxies are then measurable in all
+> three images, and the reconstruction still reduces the ellipticity RMSE, by
+> 15% overall and by 31 to 72% above S/N of 10.
 >
 > On size: we had not looked, so we did. With fixed moments the gain shows no
 > trend with size (18 to 20% in every quartile). With adaptive moments it

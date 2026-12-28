@@ -47,9 +47,8 @@ These errors are consistent across three training seeds and are reproduced on a 
 Relative to the native \Euclid\ images, the residual network reduces the root-mean-square ellipticity error against JWST by 19\% with fixed weighted moments and 11\% with adaptive moments.
 The gains grow with signal-to-noise ratio, reaching 65\% with fixed moments and 34\% with adaptive moments for the brightest galaxies, whereas at low signal-to-noise ratio only a subset of galaxies yields measurable shapes.
 Simulations with the \Euclid\ near-infrared point-spread functions show increased shear response for compact galaxies, but the gain depends on size and noise, and responses remain below the intrinsic value.
-At 0.5\,ms per galaxy, the residual network can process the full first \Euclid\ data release in under a day.
-Residual networks thus improve observed-shape fidelity in \Euclid\ near-infrared imaging.
-Calibrated shear will also require accurate knowledge of the broad near-infrared point-spread function and its variations, and realistic simulations of noise, cross-band, and selection effects.}
+Residual networks thus improve the fidelity of observed shapes in \Euclid\ near-infrared imaging, at 0.5\,ms per galaxy or under a day for the first data release.
+Turning this into calibrated shear will further require accurate knowledge of the broad near-infrared point-spread function and its variations, and realistic simulations of noise, cross-band, and selection effects.}
 
     \keywords{Gravitational lensing: weak -- Methods: data analysis -- Techniques: image processing -- Surveys}
    \titlerunning{\Euclid\/: Super-resolution of NISP imaging and its fidelity for shape measurement}
@@ -351,6 +350,8 @@ The reference power spectra include noise but do not include noise subtraction, 
 \label{sc:fixed_moments}
 
 Our primary shape diagnostic uses a circular Gaussian weight of width $\sigma=10$ target pixels, truncated at radius 25 target pixels (approximately $0\farcs6$ and $1\farcs5$), fixed at the cutout centre, that is, at the catalogue position.
+The weight is the same for every galaxy and every image, so that differences in ellipticity reflect the images and not a weight that adapts to them, and so that no size taken from the JWST reference enters the NISP measurement.
+Its width of two NISP pixels is nearly three times the median size of the galaxies, which makes this estimator noisy for small, faint objects; the adaptive moments of Sect.~\ref{sc:adaptive_moments} match the weight to each galaxy.
 For intensity $I_p$ and weight $w_p$ at position $\boldsymbol{r}_p$,
 \begin{equation}
     F_w=\sum_p w_p I_p, \qquad
@@ -423,6 +424,8 @@ We also shift the background level of the NISP, reconstructed, or JWST images by
 For adaptive moments, we use a larger 155-pixel crop or a larger initial size of 15 pixels.
 Finally, we add Gaussian noise of 0.25 times the NISP RMS to the input before reconstructing, in three trials with fixed random seeds.
 For each variation, we compare ResNet with native NISP and the interpolations, both on that variation's own common sample and on the galaxies measurable in all 21 variations, with uncertainties from 1000 block-bootstrap resamples.
+As a further test, added after the main analysis, we match the fixed-moment weight to each galaxy using a size that comes from neither NISP nor JWST.
+The weight width is the quadrature sum of the HST F814W size in COSMOS2020, taken as the geometric mean of the second-moment axes, and the Gaussian width of the NISP PSF, with the aperture truncated at 2.5 times that width.
 
 \subsection{Controlled shear-response experiment}
 \label{sc:shear_response_method}
@@ -504,11 +507,10 @@ Neither family recovers the full observed fine-scale power.
 \end{figure*}
 
 Of the 2118 validation galaxies, fixed-moment measurements (successful as defined in Sect.~\ref{sc:fixed_moments}) succeed for 1907 in the JWST reference, 1868 in native NISP, and 2052 in the ResNet reconstruction; adaptive-moment measurements (Sect.~\ref{sc:adaptive_moments}) succeed for 2027, 1803, and 1994, respectively.
-All rejected fixed-moment measurements have S/N $<10$, where noise within the fixed $0\farcs6$ weight dominates the second moments.
+The fixed-moment rejections all occur at S/N $<10$, where noise within the $0\farcs6$ weight dominates the second moments.
 Each comparison uses only galaxies measured successfully in every image being compared, which we call the common sample (Sect.~\ref{sc:paired}).
 This gives 1656 galaxies for fixed moments and 1708 for adaptive moments.
-Of the three images, native NISP has the fewest successful measurements under both estimators.
-Reconstruction itself recovers measurable shapes for 184 (fixed) and 191 (adaptive) more galaxies than native NISP.
+Native NISP has the fewest successful measurements of the three under both estimators, and reconstruction recovers measurable shapes for 184 (fixed) and 191 (adaptive) more galaxies.
 
 Figure~\ref{fig:ellipticity_comp} compares the ellipticity of each image with the JWST ellipticity of the same galaxy.
 For fixed weighted moments, native NISP has the shallowest slope over $|e_{\mathrm{JWST}}|<0.5$, 0.68 (95\% interval 0.66--0.70), as expected from its broader PSF and coarser sampling, with an RMSE about the 1:1 line of 0.200.
@@ -523,7 +525,14 @@ These exceed the 19\% RMSE reduction, so the remaining RMSE is increasingly set 
 Across the 21 measurement variations of Sect.~\ref{sc:robustness_method}, ResNet retains lower shape RMSE than native NISP in every case.
 On the 1299 galaxies measurable in all variations, the nominal reduction is 19.0\% (RMSE 0.153 to 0.124) and the variations span 9.0\% to 24.5\%.
 Background offsets have the largest effect: subtracting 0.1 outer-region RMS from the reconstruction lowers its successful measurements from 2052 to 1766 of 2118 and, on each scenario's own common sample, the RMSE reduction from 19.1\% to 10.3\%.
-The size of the improvement depends on the estimator, the background treatment, and which galaxies are retained; moment-based shear estimates are similarly sensitive to how the background is determined \citep{Hoekstra2017}.
+The size of the improvement thus depends on the estimator, the background treatment, and which galaxies are retained.
+A comparable sensitivity to the background estimate is known for moment-based shear measurements \citep{Hoekstra2017}.
+
+The width of the fixed weight is itself a choice, and it is wide for most of the sample (Sect.~\ref{sc:fixed_moments}).
+When the weight is instead matched to the F814W size of each galaxy (Sect.~\ref{sc:robustness_method}), its median width is $0\farcs27$ and 2081 of the 2118 galaxies are measured successfully in JWST, native NISP, and ResNet, against 1749 with the fixed weight.
+The ResNet reduction in RMSE is then 14.9\% (11.9--17.5\%), lower than with the fixed weight partly because the sample gains faint galaxies, for which the reduction is smallest.
+Above S/N 10, however, it is larger: 31.5\%, 48.8\%, and 71.8\% in the three highest S/N bins.
+The narrower weight also exposes more of the resolution lost in the native images, with the slope against JWST rising from 0.49 for native NISP to 0.70 for ResNet.
 
 \subsection{Shape recovery versus input S/N}
 \label{sc:shape_snr}
@@ -535,8 +544,9 @@ At low S/N the input constrains the shape only weakly, so the fine structure sam
 
 The low-S/N bins are a selected subset: only 33\% of fields enter the fixed-moment comparison and 55\% the adaptive one in the lowest bin, because the comparison requires a successful measurement in every image.
 The trend with S/N is descriptive, since size, brightness, crowding, and redshift also vary between bins.
-Binning instead by the size measured on JWST with adaptive moments, in quartiles with boundaries at $\sigma=0\farcs14$, $0\farcs22$, and $0\farcs31$, the ResNet reduction shows no trend with fixed moments (18--20\% in every quartile), and with adaptive moments it declines from 13\% (9--16\%) in the smallest quartile to 7\% (1--13\%) in the largest.
-At S/N $\geq20$ the larger half of the galaxies gains more under both estimators, so this decline is not purely an effect of size.
+Size is one such variable.
+In quartiles of the size measured on JWST with adaptive moments, with boundaries at $\sigma=0\farcs14$, $0\farcs22$, and $0\farcs31$, the ResNet reduction shows no trend with fixed moments (18--20\% in every quartile), and with adaptive moments it declines from 13\% (9--16\%) in the smallest quartile to 7\% (1--13\%) in the largest.
+At S/N $\geq20$, however, the larger half of the galaxies gains more under both estimators, so this decline is not purely an effect of size.
 
 \begin{figure*}[t]
     \centering
@@ -637,13 +647,13 @@ As stated in Sect.~\ref{sc:measurement}, these are comparisons between observed 
 Reaching the \Euclid\ requirement on multiplicative bias \citep{Cropper2013} would require a validated treatment of measurement and selection response across realistic morphologies, sizes, noise, blends, and spatially varying PSFs.
 That calibration is sensitive to the assumed galaxy morphologies \citep{EP-Jansen}, which matters even more for a learned reconstruction, because its output depends on the training population as well as on the input image.
 A response below unity is not in itself the obstacle, since a known bias can be calibrated; what matters is how strongly the bias depends on imperfectly known quantities \citep{Hoekstra2017}.
-The ResNet response ranges from 0.57 to 0.92 over the sizes and S/N values of Fig.~\ref{fig:shear_response} and, unlike the native response, changes with S/N at fixed size.
+In this respect the ResNet response is a concern: it ranges from 0.57 to 0.92 over the sizes and S/N values of Fig.~\ref{fig:shear_response} and, unlike the native response, changes with S/N at fixed size.
 
-The instrument may set a more fundamental limit.
-Unlike VIS, NISP was not designed for shape measurement.
-The sensitivity of measured shapes to errors in the PSF model scales with the square of the ratio of PSF size to galaxy size \citep{PaulinHenriksson2008, Massey2013}, and the NISP PSF is roughly three times broader than that of VIS.
-No NISP PSF model has been validated at the accuracy needed for weak lensing, and the PSF may vary with time in ways that have not been characterised.
-Our networks and simulations use stacked images and the four supplied stack PSFs, and so do not address these effects.
+Beyond calibration, the instrument itself may set a more fundamental limit.
+Unlike VIS, NISP was not designed for shape measurement, and its PSF is roughly three times broader.
+Because the sensitivity of measured shapes to errors in the PSF model scales with the square of the ratio of PSF size to galaxy size \citep{PaulinHenriksson2008, Massey2013}, the NISP PSF would have to be known considerably more accurately than that of VIS for the same galaxies.
+No NISP PSF model has yet been validated at that level, and the PSF may vary with time in ways that have not been characterised.
+Our networks and simulations, which use stacked images and the four supplied stack PSFs, do not address these effects.
 Knowledge of the PSF could therefore prove prohibitive for cosmic shear with NISP, while being less restrictive for galaxy morphology or deblending.
 
 The scope of the sample also limits the conclusions. 
