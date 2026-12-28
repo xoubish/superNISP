@@ -3,6 +3,11 @@
 Written 2026-12-28 on ipacgpu3. Open this on the Mac, where the original
 images live.
 
+**Update, 2026-12-28, from the Mac:** the raw-image copy below is no longer
+needed. All 27 files were found on the Mac and match the checksums, and the
+near-infrared-selected stamps were cut there. Copy the 1.4 GB package
+described in `paper/gutierrez_nir_sample.md` instead.
+
 ## Why
 
 Carlos asked us to apply the trained network to a sample selected in the
