@@ -1,0 +1,128 @@
+{
+  "status": "Figure 7: unchanged measurements; light-to-dark magma count scale, singletons as dots, pooled-component label, no native reference fit",
+  "notebook": "07_model_shapes.ipynb",
+  "notebook_source_sha256": "0a5aa88a8b389c0d7ffe5de9e1f0584a827c382abd6b609fba2abf5b7682b3c7",
+  "visual_style": {
+    "version": "matisse-inspired-v02",
+    "font_family": [
+      "Nimbus Sans",
+      "Arial",
+      "DejaVu Sans"
+    ],
+    "colors": {
+      "train": "#2455A4",
+      "validation": "#D9822B",
+      "test": "#23836F",
+      "native": "#555555",
+      "nisp": "#555555",
+      "bilinear": "#9C6543",
+      "bicubic": "#52A7C1",
+      "legacy": "#2455A4",
+      "sr": "#2455A4",
+      "direct5": "#23836F",
+      "diffusion": "#B58A16",
+      "diffusion_mean3": "#77649B",
+      "jwst": "#D9822B",
+      "reference": "#D9822B"
+    },
+    "markers": {
+      "native": "o",
+      "nisp": "o",
+      "bilinear": "D",
+      "bicubic": "v",
+      "legacy": "s",
+      "sr": "s",
+      "direct5": "^",
+      "diffusion": "o",
+      "diffusion_mean3": "P",
+      "jwst": "D",
+      "reference": "D"
+    },
+    "palette_inspiration": "Custom Matisse-inspired palette; not sampled from a specific artwork"
+  },
+  "helper_sha256": "76079852ed2f2df275c4715df8259d02794679af7c1bee345bc78953616471a4",
+  "inputs": {
+    "paper_figures/inputs/cached_shapes_v03.json": "5818ea80cb4de95d85c706887d9ebdb59881af33bc32173bf3c1af6605de5e09",
+    "paper_figures/inputs/cached_shapes_v03.npz": "7fe4f07b8a2fc1c4558a80de338126652d2d370c77100a5b6ba1a09a2bb0acf5"
+  },
+  "settings": {
+    "methods": [
+      "native",
+      "diffusion",
+      "legacy",
+      "direct5"
+    ],
+    "estimators": [
+      "fixed",
+      "adaptive"
+    ],
+    "components": "e1 and e2 pooled per galaxy",
+    "fit": "Theil-Sen median slope of measured on JWST ellipticity, galaxies with |e_JWST|<0.5",
+    "fit_range": [
+      -0.5,
+      0.5
+    ],
+    "rmse": "combined e1/e2 component RMSE about the 1:1 line (full sample)",
+    "common_objects": {
+      "fixed": 1656,
+      "adaptive": 1708
+    },
+    "fits": {
+      "fixed/native": {
+        "slope": 0.6783095258796846,
+        "intercept": 0.0060311392573773655
+      },
+      "fixed/diffusion": {
+        "slope": 0.838684003934495,
+        "intercept": 0.006436750532258931
+      },
+      "fixed/legacy": {
+        "slope": 0.8026074763046817,
+        "intercept": 0.007621240334364621
+      },
+      "fixed/direct5": {
+        "slope": 0.8069436256489674,
+        "intercept": 0.009420666000738376
+      },
+      "adaptive/native": {
+        "slope": 0.6108457972009392,
+        "intercept": 0.0017615700983403808
+      },
+      "adaptive/diffusion": {
+        "slope": 0.7259610251198716,
+        "intercept": 0.014820652343886652
+      },
+      "adaptive/legacy": {
+        "slope": 0.7369944507306431,
+        "intercept": 0.004680821355445678
+      },
+      "adaptive/direct5": {
+        "slope": 0.7426235577854101,
+        "intercept": 0.004701093233270193
+      }
+    },
+    "axis_limits": [
+      -1.0,
+      1.0
+    ],
+    "population": "All 2118 frozen validation objects attempted. Per-estimator intersection of accepted JWST, native NISP, and all six cached methods.",
+    "hexbin": {
+      "gridsize": 34,
+      "scale": "log10 count",
+      "mincnt": 2,
+      "singletons": "small pale dots at hexagon centres",
+      "native_reference_fit": false,
+      "shared_vmax": 115.0,
+      "colormap": "magma_r truncated to [0.12,1]"
+    }
+  },
+  "versions": {
+    "matplotlib": "3.9.4",
+    "pandas": "2.3.1"
+  },
+  "exports": {
+    "fig07_shape_hexbin_v09.pdf": "9db9db83353b4f04f0b074e0ce13d3e349603a054ac3f1ce11b0a13ae9e99ffe",
+    "fig07_shape_hexbin_v09.svg": "c46857662a69b1dd3eec53bfc41214a283c54cc0e3e8f4508610e635c708031e",
+    "fig07_shape_hexbin_v09.png": "82a23f053bc1db6a30aa04051f00e23c4c44b4b36cebcc93730dd7772b82f7ba"
+  }
+}

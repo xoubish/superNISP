@@ -1,9 +1,14 @@
 # Henk Hoekstra's comments on the paper: plan
 
-Written 2026-12-28 on the laptop; measurements A and B and the manuscript
-edits were made the same day on ipacgpu3. The edits are in the working tree
-of `paper/survey_enhancements.tex` and `paper/mybib.bib`, not yet committed
-or published to Overleaf. The reply to Henk has not been sent.
+Written 2026-12-28 on the laptop; measurements and manuscript edits were made
+the same day on ipacgpu3. Commit `6695277` (published to Overleaf) holds the
+first round of edits. After that the full-aperture coverage cut was removed
+and every shape number re-measured (see "Coverage cut removed"); those
+changes are in the working tree, not yet committed or published. The reply to
+Henk has not been sent.
+
+Sections "Point 2", "Results" A and B below describe the earlier (v02)
+measurements with the coverage cut and are kept as a record.
 
 Manuscript state: `paper/survey_enhancements.tex` at commit `55ccc6f`
 (3 Dec 2026), identical to Overleaf's `main.tex`.
@@ -310,43 +315,82 @@ is fixed at 0.6 arcsec for all galaxies, about three times the median JWST
 size of 0.22 arcsec, with one constant background per stamp. That is why our
 quadrupoles go non-positive-definite at low S/N more often than Henk expects.
 
+## Coverage cut removed (v03, 2026-12-28)
+
+Why: the old rule rejected any galaxy with an invalid pixel anywhere in the
+radius-25 aperture. Of the 273 JWST rejections, only 7 had a missing JWST
+pixel; 266 came from a flagged NISP pixel, spread over a 4x4 block of NISP
+pixels by the strict bicubic-support mask that JWST and the reconstructions
+shared. The flagged pixels are few (usually one to three of 81) and none is
+within two NISP pixels of the centre.
+
+New rule: invalid pixels are excluded from the sums and there is no coverage
+requirement. Each image uses its own mask: JWST and the learned
+reconstructions the JWST mask, native NISP its own, the interpolations their
+strict input support. Adaptive moments mask invalid pixels in the fit.
+
+Code: `code/relaxed_shapes.py`, `code/analyze_relaxed_shapes.py`,
+`code/relaxed_robustness.py`. Outputs: `paper_figures/inputs/cached_shapes_v03`
+and `shape_snr_v03` (npz, git-ignored, and json),
+`paper/diagnostics/relaxed_shapes_v03.json`, `relaxed_robustness_v03.json`,
+`relaxed_split_v03.json`. Figures: `shape_hexbin_v09.pdf`,
+`shape_dependence_v06.pdf`.
+
+| Quantity | With cut (v02) | Without cut (v03) |
+|---|---|---|
+| Fixed successes, JWST / native / ResNet | 1662 / 1741 / 1786 | 1907 / 1868 / 2052 |
+| Adaptive successes | 1767 / 1685 / 1742 | 2027 / 1803 / 1994 |
+| Common sample, fixed / adaptive | 1446 / 1498 | 1656 / 1708 |
+| ResNet gain, fixed | 19.3% (16.6-21.9) | 19.5% (17.1-21.9) |
+| ResNet gain, adaptive | 10.6% (7.3-13.2) | 11.0% (8.1-13.5) |
+| Gain at S/N >= 50, fixed / adaptive | 63.0% / 39.8% | 64.6% / 34.4% |
+| Lowest S/N bin entering, fixed / adaptive | 29% / 47% | 33% / 55% |
+| Test sample gain, fixed / adaptive | 18.7% / 12.3% | 18.6% / 11.7% |
+| Size quartiles, fixed | 17-21% | 18-20% |
+| Size quartiles, adaptive | 12% to 5% | 13% to 7% |
+
+Fixed-moment rejections are now only unphysical moments: 211 (JWST), 250
+(native NISP), 66 (ResNet) of 2118, all at S/N below 10.
+
+Two caveats:
+
+- The robustness input-noise variations use new noise draws (CPU generator),
+  so they are not bit-identical to the October run.
+- The model-variant comparison in Sect. 5.4 (now 1.1%) was recomputed from
+  cached ellipticities that still use the old shared mask, with only the
+  coverage flag dropped; the variant images are not cached.
+
 ## Draft reply to Henk
 
 > Dear Henk,
 >
-> Thank you for reading the paper so carefully, and over the holidays.
+> Thank you for the careful reading, and over the holidays.
 >
-> We agree on the main point. The abstract and discussion put the weight on
-> simulations and say too little about the instrument. We will soften the
-> closing of the abstract and add a paragraph to the discussion stating that
-> NISP was not designed for shape measurement, that its PSF is much larger
-> than that of VIS and may vary in time through the filter, that no NISP PSF
-> model exists at lensing accuracy, and that our own tests use only the four
-> stack PSFs. We will say that this may rule out cosmic shear while mattering
-> less for morphology and deblending, and we will cite Hoekstra et al. (2017).
+> We agree on the main point and have revised the paper. The abstract is
+> toned down, and the discussion now has a paragraph on the instrument: NISP
+> was not designed for shapes, its PSF is about three times broader than that
+> of VIS and may vary in time, and no PSF model exists at lensing accuracy. We
+> say this could prove prohibitive for cosmic shear while mattering less for
+> morphology and deblending. Hoekstra et al. (2017) is now cited.
 >
-> You are right about the moments: they are always computed, and "fail" was
-> a poor word. A measurement is rejected if the aperture is not fully covered
-> by the validity mask, or if the weighted flux is not positive or the
-> quadrupole matrix is not positive definite. Of the 456 rejections in the
-> JWST reference, 273 are masked apertures. The rest are unphysical moments
-> (10% of the objects with complete apertures in JWST, 12% in native NISP, 3%
-> in the reconstruction). All of these have NISP S/N below 10, and more than
-> 90% have S/N below 5: with a fixed 0.6 arcsec weight on signed images, the
-> noise in the wings dominates the quadrupole. That weight is about three
-> times the typical size of these galaxies; we kept it fixed so that every
-> image is measured identically, and a weight matched to each galaxy would
-> reject fewer. We will state this split in Sect. 5.2 and change the wording.
+> You are right that the moments can always be computed, and your question
+> made us look at what we were rejecting. More than half were galaxies with a
+> flagged NISP pixel somewhere in the aperture, usually one to three pixels
+> near its edge, which was needlessly strict. We now exclude flagged pixels
+> from the sums and have redone all shape measurements. The samples are about
+> 15% larger and the results are unchanged (19.5% and 11.0% lower ellipticity
+> RMSE with fixed and adaptive moments). The remaining rejections (211 of
+> 2118 in JWST, 250 in native NISP, 66 in the reconstruction) have a
+> non-positive flux or a second-moment matrix that is not positive definite.
+> All have S/N below 10: our weight is fixed at 0.6 arcsec, about three times
+> the typical galaxy size, so noise dominates.
 >
-> We had not looked at size, so we did. Splitting the sample into quartiles
-> of the size measured on JWST, the reduction in ellipticity RMSE with fixed
-> moments shows no trend (17 to 21% in every quartile). With adaptive moments
-> it falls from about 12% for the smallest galaxies to about 5% for the
-> largest, where it is consistent with zero. S/N is still the stronger
-> variable: at fixed S/N above 10 the larger galaxies gain slightly more, so
-> part of the pooled trend reflects the S/N mix in each size bin. In the
-> simulations of Fig. 9 the recovered shear response improves most for
-> compact galaxies. We will add a sentence on this.
+> On size: we had not looked, so we did. With fixed moments the gain shows no
+> trend with size (18 to 20% in every quartile). With adaptive moments it
+> falls from about 13% for the smallest galaxies to about 7% for the largest.
+> S/N remains the stronger variable.
+>
+> The revised version is on Overleaf.
 >
 > Best wishes and happy holidays,
 > Shoubaneh and Emily

@@ -45,7 +45,7 @@ The generative diffusion model retains about 90\% of the observed small-scale po
 The deterministic residual networks produce smoother images with 25\% lower reconstruction error and stronger spatial correlation with JWST.
 These errors are consistent across three training seeds and are reproduced on a separate test sample.
 Relative to the native \Euclid\ images, the residual network reduces the root-mean-square ellipticity error against JWST by 19\% with fixed weighted moments and 11\% with adaptive moments.
-The gains grow with signal-to-noise ratio, reaching 63\% with fixed moments and 40\% with adaptive moments for the brightest galaxies, whereas at low signal-to-noise ratio only a subset of galaxies yields measurable shapes.
+The gains grow with signal-to-noise ratio, reaching 65\% with fixed moments and 34\% with adaptive moments for the brightest galaxies, whereas at low signal-to-noise ratio only a subset of galaxies yields measurable shapes.
 Simulations with the \Euclid\ near-infrared point-spread functions show increased shear response for compact galaxies, but the gain depends on size and noise, and responses remain below the intrinsic value.
 At 0.5\,ms per galaxy, the residual network can process the full first \Euclid\ data release in under a day.
 Residual networks thus improve observed-shape fidelity in \Euclid\ near-infrared imaging.
@@ -160,6 +160,7 @@ We apply no additional shifts fitted from the galaxy images, so residual astrome
 A NISP pixel is valid when its science value is finite, its data-quality flag is zero, and its supplied root-mean-square (RMS) uncertainty is finite and positive.
 The COSMOS JWST mosaics carry no weight or error extensions, so a JWST pixel is valid when its science value is finite and non-zero.
 An interpolated target pixel is valid only when all contributing source pixels are valid.
+Pixels are invalid where the NISP data-quality flag is set or the noise map is not finite and positive, and where the JWST mosaic has no data.
 We require at least 95\% valid pixels in each cutout and complete coverage of the central $5\times5$ NISP pixels.
 
 We estimate and subtract a constant background per image from the sigma-clipped median of the pixels outside a central square of $21\times21$ NISP pixels (about $6\farcs2$).
@@ -365,14 +366,15 @@ and the ellipticity components are
     \label{eq:ellipticity}
 \end{equation}
 Native NISP positions are expressed in target-pixel units so that the weight has the same angular size at both samplings.
-These moments can always be computed; we call a measurement successful when the aperture is fully covered by valid pixels, the weighted flux is positive, and the second-moment matrix is positive definite, and reject it otherwise.
+Invalid pixels are excluded from the sums.
+These moments can always be computed; we call a measurement successful when the weighted flux is positive and the second-moment matrix is positive definite, and reject it otherwise.
 Negative pixels remain in the sums.
 
 \subsection{Adaptive moments}
 \label{sc:adaptive_moments}
 
 As an independent estimator we use \texttt{GalSim}
-\texttt{FindAdaptiveMom} \citep{galsim}, which iteratively fits an elliptical Gaussian weight, centroid, and size, without PSF correction.
+\texttt{FindAdaptiveMom} \citep{galsim}, which iteratively fits an elliptical Gaussian weight, centroid, and size, without PSF correction and with invalid pixels masked.
 The crop is a square of 105 target pixels (21 native pixels) and the initial size is ten target pixels. 
 Fits with non-positive size or amplitude, non-finite outputs, or a centroid displacement exceeding ten target pixels are rejected.
 Because the two estimators weight the light differently, each method is compared with a JWST reference measured by the same estimator.
@@ -492,55 +494,53 @@ Neither family recovers the full observed fine-scale power.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/shape_hexbin_v08.pdf}
+    \includegraphics[width=\textwidth]{figs/shape_hexbin_v09.pdf}
     \caption{Observed ellipticity of native NISP, a single diffusion realisation, ResNet, and ResNet-D5 (columns) against the same measurement on JWST F115W, for fixed weighted moments (top) and adaptive moments (bottom).
-    Both components, $e_1$ and $e_2$, are pooled for each galaxy in the common sample (1446 fixed, 1498 adaptive, of 2118); hexagons use a shared logarithmic count scale, and isolated single measurements are small dots.
+    Both components, $e_1$ and $e_2$, are pooled for each galaxy in the common sample (1656 fixed, 1708 adaptive, of 2118); hexagons use a shared logarithmic count scale, and isolated single measurements are small dots.
     Dashed: 1:1.
     Solid: Theil--Sen fit over $|e_{\mathrm{JWST}}|<0.5$.
     Each panel lists the slope and the RMSE about the 1:1 line.}
     \label{fig:ellipticity_comp}
 \end{figure*}
 
-Of the 2118 validation galaxies, fixed-moment measurements (successful as defined in Sect.~\ref{sc:fixed_moments}) succeed for 1662 in the JWST reference, 1741 in native NISP, and 1786 in the ResNet reconstruction; adaptive-moment measurements (Sect.~\ref{sc:adaptive_moments}) succeed for 1767, 1685, and 1742, respectively.
-Most fixed-moment rejections in the JWST reference (273 of 456) are apertures not fully covered by valid pixels, which is unrelated to the galaxy.
-The others have a non-positive flux or a second-moment matrix that is not positive definite: 183 of the 1845 galaxies with complete apertures in JWST, 230 of 1971 in native NISP, and 59 of 1845 in ResNet.
-All of these have S/N $<10$, where noise within the fixed $0\farcs6$ weight dominates the second moments.
+Of the 2118 validation galaxies, fixed-moment measurements (successful as defined in Sect.~\ref{sc:fixed_moments}) succeed for 1907 in the JWST reference, 1868 in native NISP, and 2052 in the ResNet reconstruction; adaptive-moment measurements (Sect.~\ref{sc:adaptive_moments}) succeed for 2027, 1803, and 1994, respectively.
+All rejected fixed-moment measurements have S/N $<10$, where noise within the fixed $0\farcs6$ weight dominates the second moments.
 Each comparison uses only galaxies measured successfully in every image being compared, which we call the common sample (Sect.~\ref{sc:paired}).
-This gives 1446 galaxies for fixed moments and 1498 for adaptive moments.
-For fixed moments the limiting factor is the JWST reference, and for adaptive moments it is native NISP.
-Reconstruction itself recovers measurable shapes for 45 (fixed) and 57 (adaptive) more galaxies than native NISP.
+This gives 1656 galaxies for fixed moments and 1708 for adaptive moments.
+Of the three images, native NISP has the fewest successful measurements under both estimators.
+Reconstruction itself recovers measurable shapes for 184 (fixed) and 191 (adaptive) more galaxies than native NISP.
 
 Figure~\ref{fig:ellipticity_comp} compares the ellipticity of each image with the JWST ellipticity of the same galaxy.
-For fixed weighted moments, native NISP has the shallowest slope over $|e_{\mathrm{JWST}}|<0.5$, 0.68 (95\% interval 0.66--0.70), as expected from its broader PSF and coarser sampling, with an RMSE about the 1:1 line of 0.201.
-Both residual networks have a slope of 0.80 (0.77--0.83) and an RMSE of 0.162, an error 19.3\% (16.6--21.9\%) lower than native NISP.
-For adaptive moments, native NISP has a slope of 0.61 (0.58--0.64) and an RMSE of 0.242, while the residual networks have a slope of 0.73 (0.71--0.75) and an RMSE of 0.217, an error 10.6\% (7.3--13.2\%) lower.
+For fixed weighted moments, native NISP has the shallowest slope over $|e_{\mathrm{JWST}}|<0.5$, 0.68 (95\% interval 0.66--0.70), as expected from its broader PSF and coarser sampling, with an RMSE about the 1:1 line of 0.200.
+Both residual networks have slopes of 0.80--0.81 (0.78--0.83) and an RMSE of 0.161, an error 19.5\% (17.1--21.9\%) lower than native NISP.
+For adaptive moments, native NISP has a slope of 0.61 (0.59--0.64) and an RMSE of 0.241, while the residual networks have a slope of 0.74 (0.72--0.76) and an RMSE of 0.215, an error 11.0\% (8.1--13.5\%) lower.
 The Theil--Sen slope summarises the relation for the bulk of galaxies with $|e_{\mathrm{JWST}}|<0.5$, where the density of measurements is highest, and is not a model of the full relation.
 The most elongated galaxies carry little weight in the fit and may depart from it, consistent with the tail of large errors discussed below.
 The residual-network gain comes from both the steeper relation and a narrower error distribution.
-With fixed moments, the median and 68th percentile of $|\Delta e|$ fall from 0.086 and 0.144 to 0.060 and 0.106, reductions of 30\% and 26\%.
+With fixed moments, the median and 68th percentile of $|\Delta e|$ fall from 0.086 and 0.145 to 0.059 and 0.106, reductions of 31\% and 26\%.
 These exceed the 19\% RMSE reduction, so the remaining RMSE is increasingly set by a tail of large errors.
 
 Across the 21 measurement variations of Sect.~\ref{sc:robustness_method}, ResNet retains lower shape RMSE than native NISP in every case.
-On the 1098 galaxies measurable in all variations, the nominal reduction is 19.0\% (RMSE 0.154 to 0.125) and the variations span 8.2\% to 25.0\%.
-Background offsets have the largest effect: subtracting 0.1 outer-region RMS from the reconstruction lowers its successful measurements from 1786 to 1544 of 2118 and, on each scenario's own common sample, the RMSE reduction from 19.6\% to 10.7\%.
+On the 1299 galaxies measurable in all variations, the nominal reduction is 19.0\% (RMSE 0.153 to 0.124) and the variations span 9.0\% to 24.5\%.
+Background offsets have the largest effect: subtracting 0.1 outer-region RMS from the reconstruction lowers its successful measurements from 2052 to 1766 of 2118 and, on each scenario's own common sample, the RMSE reduction from 19.1\% to 10.3\%.
 The size of the improvement depends on the estimator, the background treatment, and which galaxies are retained; moment-based shear estimates are similarly sensitive to how the background is determined \citep{Hoekstra2017}.
 
 \subsection{Shape recovery versus input S/N}
 \label{sc:shape_snr}
 
 Figure~\ref{fig:shape_snr} shows that both residual networks reduce shape error relative to native NISP in every S/N bin and for both estimators.
-For ResNet the reduction grows from 19.9\% (13.8--25.3\%) with fixed moments and 7.8\% (3.2--11.4\%) with adaptive moments at S/N $<5$ to 63.0\% (57.3--68.3\%) and 39.8\% (29.1--47.6\%) at S/N $\geq50$; ResNet-D5 behaves similarly.
-A single diffusion realisation is worse than native NISP below S/N 20 under both estimators and reaches 38.5\% (26.6--47.2\%) with fixed moments in the highest bin.
+For ResNet the reduction grows from 21.0\% (15.9--25.9\%) with fixed moments and 9.2\% (5.1--12.7\%) with adaptive moments at S/N $<5$ to 64.6\% (58.9--69.9\%) and 34.4\% (22.7--43.9\%) at S/N $\geq50$; ResNet-D5 behaves similarly.
+A single diffusion realisation is worse than native NISP below S/N 20 under both estimators and reaches 42.1\% (33.7--49.3\%) with fixed moments in the highest bin.
 At low S/N the input constrains the shape only weakly, so the fine structure sampled by the diffusion model adds scatter rather than information.
 
-The low-S/N bins are a selected subset: only 29\% of fields enter the fixed-moment comparison and 47\% the adaptive one in the lowest bin, because the comparison requires a successful measurement in every image.
+The low-S/N bins are a selected subset: only 33\% of fields enter the fixed-moment comparison and 55\% the adaptive one in the lowest bin, because the comparison requires a successful measurement in every image.
 The trend with S/N is descriptive, since size, brightness, crowding, and redshift also vary between bins.
-Binning instead by the size measured on JWST with adaptive moments, in quartiles with boundaries at $\sigma=0\farcs14$, $0\farcs22$, and $0\farcs31$, the ResNet reduction shows no trend with fixed moments (17--21\% in every quartile), and with adaptive moments it declines from 12\% (8--15\%) in the smallest quartile to 5\% ($-4$ to 12\%) in the largest.
+Binning instead by the size measured on JWST with adaptive moments, in quartiles with boundaries at $\sigma=0\farcs14$, $0\farcs22$, and $0\farcs31$, the ResNet reduction shows no trend with fixed moments (18--20\% in every quartile), and with adaptive moments it declines from 13\% (9--16\%) in the smallest quartile to 7\% (1--13\%) in the largest.
 At S/N $\geq20$ the larger half of the galaxies gains more under both estimators, so this decline is not purely an effect of size.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/shape_dependence_v05.pdf}
+    \includegraphics[width=\textwidth]{figs/shape_dependence_v06.pdf}
     \caption{Shape recovery versus input NISP S/N.
     Reduction in ellipticity-component RMSE relative to native NISP for (a) fixed weighted and (b) adaptive moments.
     Whiskers are 95\% spatial-block intervals; lines guide the eye.
@@ -553,7 +553,7 @@ At S/N $\geq20$ the larger half of the galaxies gains more under both estimators
 
 Three independent 50-epoch ResNet training runs give source RMSE values of 0.0601--0.0602\,MJy\,sr$^{-1}$ and outside-source values of 0.0139--0.0140, a relative between-seed scatter of 0.09\%, far below the differences between methods in Table~\ref{tab:regional}.
 The continuations of Sect.~\ref{sc:training} give small gains: the original-loss control reduces source RMSE by 1.2\% relative to the parent, the reweighted loss by 2.2\% at the cost of a 2.4\% increase outside sources, and the PSF- and noise-aware variants by a further 0.1--0.2\% relative to the control, with intervals including zero.
-The PSF and noise variant reduces fixed-moment shape RMSE by 1.0\% with an interval excluding zero, but none of the continuations clearly improves adaptive shapes.
+The PSF and noise variant reduces fixed-moment shape RMSE by 1.1\% with an interval excluding zero, but none of the continuations clearly improves adaptive shapes.
 We therefore retain the original ResNet as the main model for the remainder of the paper.
 ResNet-D5 has slightly lower source RMSE and comparable shape performance, and we keep it as a comparator.
 
@@ -575,13 +575,13 @@ ResNet-D5 has slightly lower source RMSE and comparable shape performance, and w
         RMSE, outside source & 0.0140 & 0.0136 \\
         \hline
         \multicolumn{3}{l}{Fixed weighted moments} \\
-        Common sample & 1526 & 2101 \\
-        Error reduction (\%) & 19.6 (16.9--22.2) & 18.7 (17.1--20.4) \\
+        Common sample & 1749 & 2338 \\
+        Error reduction (\%) & 19.4 (17.0--21.7) & 18.6 (16.8--20.3) \\
         Slope & 0.78 & 0.77 \\
         \hline
         \multicolumn{3}{l}{Adaptive moments} \\
-        Common sample & 1553 & 2180 \\
-        Error reduction (\%) & 11.1 (7.9--13.6) & 12.3 (10.3--14.3) \\
+        Common sample & 1769 & 2432 \\
+        Error reduction (\%) & 11.5 (8.7--13.7) & 11.7 (9.7--13.7) \\
         Slope & 0.72 & 0.73 \\
         \hline
     \end{tabular}
