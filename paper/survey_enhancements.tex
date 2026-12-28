@@ -605,6 +605,11 @@ After the procedure was fixed, we applied the frozen ResNet and the unchanged me
 Table~\ref{tab:test} compares the headline quantities with the validation sample: source and outside-source RMSE agree to within 1\% and 3\%, the shape-error reductions agree within their intervals, and the slopes of reconstructed against JWST ellipticity are unchanged.
 Developing the method on the validation sample therefore did not inflate its results.
 
+Both samples are selected in F814W, whereas a NISP shape catalogue would be selected in the near-infrared.
+As a check, we applied the frozen ResNet to 9281 galaxies in the validation and test regions selected at $Y$, $J$, or $H<25$ with no F814W limit.
+The reduction relative to native NISP is 15.7\% with fixed moments and 12.3\% with adaptive moments, comparable to the values in Table~\ref{tab:test}.
+The scatter is also reduced for galaxies fainter than the training limit, although for these the slope against JWST does not increase.
+
 \subsection{Response to applied shear}
 \label{sc:shear_response_results}
 
@@ -657,7 +662,7 @@ Our networks and simulations, which use stacked images and the four supplied sta
 Knowledge of the PSF could therefore prove prohibitive for cosmic shear with NISP, while being less restrictive for galaxy morphology or deblending.
 
 The scope of the sample also limits the conclusions. 
-Our galaxies lie in one COSMOS field and satisfy F814W $<25$ and $\zph<3$, so the results do not yet demonstrate performance on the optically fainter population.
+Our galaxies lie in one COSMOS field and satisfy F814W $<25$ and $\zph<3$, so the network is trained only on that population; for optically fainter galaxies it reduces the scatter but not the attenuation of the ellipticity (Sect.~\ref{sc:test}).
 The simulations point the same way: the shear response of large galaxies at low S/N is not improved by reconstruction, and the shape gains on observed galaxies are smallest at low S/N, so extending near-infrared shapes to the faint population will probably require training that better preserves low-surface-brightness emission.
 Because we used the validation sample to choose checkpoints, select models, and design the measurements, we confirmed the main results on a separate test sample that played no part in those choices; the results agree (Sect.~\ref{sc:test}).
 Tests across fields and populations are the natural next step.
