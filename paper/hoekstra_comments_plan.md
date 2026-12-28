@@ -1,8 +1,9 @@
 # Henk Hoekstra's comments on the paper: plan
 
-Written 2026-12-28 on the laptop. Nothing in the manuscript has been changed
-yet. The decision on how to reply waits for the two measurements in
-"To do on ipacgpu3" below.
+Written 2026-12-28 on the laptop; measurements A and B and the manuscript
+edits were made the same day on ipacgpu3. The edits are in the working tree
+of `paper/survey_enhancements.tex` and `paper/mybib.bib`, not yet committed
+or published to Overleaf. The reply to Henk has not been sent.
 
 Manuscript state: `paper/survey_enhancements.tex` at commit `55ccc6f`
 (3 Dec 2026), identical to Overleaf's `main.tex`.
@@ -101,10 +102,9 @@ Evidence for the second cause, JWST reference, from
 Same file, nominal setup, other images: native NISP 221 non-positive-definite
 and 147 incomplete apertures; ResNet 29 and 7.
 
-Caveat: these counts are from an earlier run with a different mask (7
-incomplete JWST apertures, not 273). They do not add up to the published
-numbers, which are 1662 / 1741 / 1786 successes out of 2118 for JWST / native
-NISP / ResNet, so 456 / 377 / 332 rejections.
+These robustness counts are from an earlier run with a different mask (7
+incomplete JWST apertures, not 273). The split for the published run is in
+"Results" below.
 
 Proposed edit: two or three sentences in Sect. 5.2 giving the split and the
 cause, and replace "fail" with wording such as "rejected as unphysical".
@@ -176,3 +176,177 @@ Measurement B, shape gain against size:
    reference, and the size result as a second panel of Fig. 8 or a sentence.
 3. Publish to Overleaf. Note that `scripts/overleaf.py publish` needs its
    sync-state file, which exists only on the machine that last published.
+
+## Results (ipacgpu3, 2026-12-28)
+
+Script `code/analyze_shape_size.py`, output
+`paper/diagnostics/hoekstra_followup_v01.json`. Frozen `cached_shapes_v02`
+shapes, no inference. Neither file is committed yet.
+
+### A. Why fixed-moment measurements are rejected
+
+The totals reproduce the published 456 / 377 / 332.
+
+| Of 2118 | JWST | Native NISP | ResNet |
+|---|---|---|---|
+| Rejected | 456 | 377 | 332 |
+| Masked aperture only | 245 | 127 | 266 |
+| Unphysical moments only | 183 | 230 | 59 |
+| Both | 28 | 20 | 7 |
+| Unphysical, of those with a complete aperture | 183 / 1845 (10%) | 230 / 1971 (12%) | 59 / 1845 (3%) |
+
+"Unphysical" means non-positive weighted flux or a quadrupole matrix that is
+not positive definite. Non-positive flux alone is 0 / 1 / 16 objects.
+
+- More than half of the JWST rejections (273 of 456) are masked apertures and
+  say nothing about the measurement. JWST and the reconstructions share the
+  common validity mask (273 incomplete); native NISP uses its own (147).
+- The unphysical rejections are all faint. Share of complete-aperture objects
+  rejected as unphysical, by NISP S/N:
+
+| S/N | JWST | Native NISP | ResNet |
+|---|---|---|---|
+| < 5 | 168 / 538 (31%) | 219 / 576 (38%) | 59 / 538 (11%) |
+| 5 to 10 | 15 / 481 (3%) | 11 / 516 (2%) | 0 / 481 |
+| ≥ 10 | 0 / 826 | 0 / 879 | 0 / 826 |
+
+- By magnitude: none brighter than F814W = 23; 2% at 23 to 24; 25% / 29% / 8%
+  at 24 to 25.
+- By size (JWST adaptive sigma, only where that fit converged): 11 to 18% in
+  the three smaller quartiles (sigma < 0.31 arcsec), 1 to 2% in the largest.
+
+So Henk is right that the moments can always be computed. What we call a
+failure is a masked stamp or, at S/N < 10, a noise-dominated quadrupole with
+a fixed 0.6 arcsec weight.
+
+### B. Shape gain against size
+
+Size is the JWST adaptive-moment sigma (observed, includes the JWST PSF),
+split at the quartiles of all 1767 objects where it is measured: 0.14, 0.22,
+0.31 arcsec. Edges were fixed before computing gains. Same metric and
+bootstrap as Fig. 8. ResNet gain over native NISP, with 95% intervals:
+
+| JWST sigma (arcsec) | Fixed moments | n | Adaptive moments | n |
+|---|---|---|---|---|
+| < 0.14 | 17% [11, 23] | 328 | 12% [8, 15] | 365 |
+| 0.14 to 0.22 | 21% [13, 28] | 295 | 13% [10, 16] | 355 |
+| 0.22 to 0.31 | 19% [13, 23] | 351 | 8% [2, 14] | 378 |
+| > 0.31 | 19% [12, 25] | 421 | 5% [-4, 12] | 400 |
+
+The fixed-moment sample here is 1395 of the 1446 common objects (51 have no
+JWST adaptive size); its overall gain is 19.0%.
+
+- Fixed moments: no size trend.
+- Adaptive moments: the gain declines from about 12% to about 5% with size,
+  and is consistent with zero in the largest quartile. Intervals overlap.
+- S/N remains the dominant variable. Size split at the median (0.22 arcsec)
+  inside S/N bins, ResNet gain, small / large:
+
+| S/N | Fixed | Adaptive |
+|---|---|---|
+| 5 to 10 | 18% / 18% | 10% / 8% |
+| 10 to 20 | 14% / 21% | 14% / 13% |
+| 20 to 50 | 26% / 40% | 27% / 35% |
+| ≥ 50 | 61% / 68% | 30% / 60% |
+
+  At fixed S/N above 10 the larger half gains more, the opposite of the
+  pooled adaptive trend. The pooled decline with size is therefore partly a
+  mix of S/N within each size bin, not a pure size effect. The ≥ 50 bin has
+  only 67 and 48 objects.
+- COSMOS2020 `FLUX_RADIUS` is not a useful size here: the sample spans only
+  4.0 to 5.5 pixels (seeing-limited) and its rank correlation with the JWST
+  size is 0.31. Quartiles in it show no trend (fixed 21 / 20 / 16 / 19%).
+- This does not contradict Fig. 9: the simulations measure shear response,
+  where compact galaxies gain most; the observed metric is ellipticity RMSE,
+  which is noise-dominated for the small, faint galaxies.
+
+## What Hoekstra et al. 2017 offers beyond the citation
+
+Read in full from arXiv:1609.03281v2 on 2026-12-28. The journal reference
+(MNRAS 468, 3295) is not printed in the preprint; check it on ADS when adding
+the bib entry.
+
+What the paper is: KSB moments on simulated VIS-like images (0.1 arcsec
+pixels, Airy PSF), measuring how the multiplicative bias changes with the
+simulation inputs. It explicitly does not treat PSF modelling, varying PSFs or
+selection bias. So it supports the "simulations must be realistic" point, not
+the instrumental one. For the PSF point it cites Paulin-Henriksson et al.
+2008 and Massey et al. 2013; neither is in our `.bib` files.
+
+Worth adding, in order of value:
+
+1. Discussion, shear-response paragraph. Their Sect. 2: what matters is not
+   the size of a bias but how sensitive it is to things we know poorly; "a
+   robust bias may be preferred over a smaller bias that is more sensitive".
+   This reframes our Fig. 9 result. A ResNet response below one is not itself
+   the obstacle; the obstacle is that it runs from 0.72 to 0.92 with size and
+   S/N, so calibrating it needs those distributions, and for a learned model
+   the training population, known very precisely. For scale, their KSB bias
+   changes by 0.0066 for a 10% change in galaxy size. One sentence.
+2. Discussion, new instrumental paragraph (point 1 of the email). Their
+   Sect. 2 restates that sensitivity to PSF errors scales with the square of
+   PSF size over galaxy size. That turns "the NISP PSF is much larger" into a
+   quantitative statement: at 0.46 arcsec FWHM the PSF must be known several
+   times better than for VIS for the same galaxy. Cite Paulin-Henriksson et
+   al. 2008 and Massey et al. 2013 for this, not H17.
+3. Introduction, the sentence on sensitivity to the galaxy population. Cite
+   H17 beside the Jansen paper: it showed the bias depends on the input sizes,
+   ellipticities, local galaxy density and galaxies below the detection limit.
+   This is the placement Henk asked for. A citation and a clause.
+4. Sect. 5.2 or the robustness sentence. Their Sect. 8 finds the background
+   estimate is "an essential aspect" of a moment measurement (bias -0.046
+   with a local background, -0.038 with the true one). Our own largest
+   robustness effect is the background offset. A citation there is cheap and
+   also supports the answer to his point 2.
+
+Considered and left out: blending and undetected faint galaxies in detail
+(our discussion already lists blends; a NISP-specific statement would need a
+test we have not done), star density, magnification, count slopes, the
+ellipticity distribution, and the 1e-4 simulation budget.
+
+One difference to keep in mind for the reply: their weight is matched to each
+galaxy (sigma = half-light radius / sqrt 2) with a local background fit. Ours
+is fixed at 0.6 arcsec for all galaxies, about three times the median JWST
+size of 0.22 arcsec, with one constant background per stamp. That is why our
+quadrupoles go non-positive-definite at low S/N more often than Henk expects.
+
+## Draft reply to Henk
+
+> Dear Henk,
+>
+> Thank you for reading the paper so carefully, and over the holidays.
+>
+> We agree on the main point. The abstract and discussion put the weight on
+> simulations and say too little about the instrument. We will soften the
+> closing of the abstract and add a paragraph to the discussion stating that
+> NISP was not designed for shape measurement, that its PSF is much larger
+> than that of VIS and may vary in time through the filter, that no NISP PSF
+> model exists at lensing accuracy, and that our own tests use only the four
+> stack PSFs. We will say that this may rule out cosmic shear while mattering
+> less for morphology and deblending, and we will cite Hoekstra et al. (2017).
+>
+> You are right about the moments: they are always computed, and "fail" was
+> a poor word. A measurement is rejected if the aperture is not fully covered
+> by the validity mask, or if the weighted flux is not positive or the
+> quadrupole matrix is not positive definite. Of the 456 rejections in the
+> JWST reference, 273 are masked apertures. The rest are unphysical moments
+> (10% of the objects with complete apertures in JWST, 12% in native NISP, 3%
+> in the reconstruction). All of these have NISP S/N below 10, and more than
+> 90% have S/N below 5: with a fixed 0.6 arcsec weight on signed images, the
+> noise in the wings dominates the quadrupole. That weight is about three
+> times the typical size of these galaxies; we kept it fixed so that every
+> image is measured identically, and a weight matched to each galaxy would
+> reject fewer. We will state this split in Sect. 5.2 and change the wording.
+>
+> We had not looked at size, so we did. Splitting the sample into quartiles
+> of the size measured on JWST, the reduction in ellipticity RMSE with fixed
+> moments shows no trend (17 to 21% in every quartile). With adaptive moments
+> it falls from about 12% for the smallest galaxies to about 5% for the
+> largest, where it is consistent with zero. S/N is still the stronger
+> variable: at fixed S/N above 10 the larger galaxies gain slightly more, so
+> part of the pooled trend reflects the S/N mix in each size bin. In the
+> simulations of Fig. 9 the recovered shear response improves most for
+> compact galaxies. We will add a sentence on this.
+>
+> Best wishes and happy holidays,
+> Shoubaneh and Emily

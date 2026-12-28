@@ -48,8 +48,8 @@ Relative to the native \Euclid\ images, the residual network reduces the root-me
 The gains grow with signal-to-noise ratio, reaching 63\% with fixed moments and 40\% with adaptive moments for the brightest galaxies, whereas at low signal-to-noise ratio only a subset of galaxies yields measurable shapes.
 Simulations with the \Euclid\ near-infrared point-spread functions show increased shear response for compact galaxies, but the gain depends on size and noise, and responses remain below the intrinsic value.
 At 0.5\,ms per galaxy, the residual network can process the full first \Euclid\ data release in under a day.
-Residual networks are thus a practical route to improving observed-shape fidelity in \Euclid\ near-infrared imaging.
-Establishing calibrated shear accuracy will require realistic simulations and independent validation accounting for noise, instrumental, cross-band, and selection effects.}
+Residual networks thus improve observed-shape fidelity in \Euclid\ near-infrared imaging.
+Calibrated shear will also require accurate knowledge of the broad near-infrared point-spread function and its variations, and realistic simulations of noise, cross-band, and selection effects.}
 
     \keywords{Gravitational lensing: weak -- Methods: data analysis -- Techniques: image processing -- Surveys}
    \titlerunning{\Euclid\/: Super-resolution of NISP imaging and its fidelity for shape measurement}
@@ -63,7 +63,8 @@ Establishing calibrated shear accuracy will require realistic simulations and in
 Weak gravitational lensing is one of the primary cosmological probes of Stage IV wide-field surveys \citep{Laureijs11, Chang2013}, and its statistical precision places demanding requirements on the control of systematic errors.
 Shape measurement in particular has required a sustained, community-wide effort: successive blind challenges \citep{Heymans2006, Massey2007, Mandelbaum2015} and calibration frameworks based on image simulations and self-calibration \citep[e.g.,][]{Huff2017, Sheldon2017, EP-Congedo} have been devoted to measuring and removing biases in shape estimators.
 For \Euclid, multiplicative shear biases must be controlled to $2\times10^{-3}$ \citep{Cropper2013}.
-This requirement is sensitive to the details of the galaxy population: replacing the morphologies in the Euclid Flagship simulation with distributions learned from \Euclid\ imaging shifts the multiplicative bias at the per cent level \citep{EP-Jansen}, five times the allowed budget.
+This requirement is sensitive to the details of the galaxy population.
+The bias inferred from image simulations changes with the input galaxy sizes, ellipticities, and number density, including galaxies below the detection limit \citep{Hoekstra2017}, and replacing the morphologies in the Euclid Flagship simulation with distributions learned from \Euclid\ imaging shifts the multiplicative bias at the per cent level \citep{EP-Jansen}, five times the allowed budget.
 Any new shape-measurement technique must therefore be tested for bias and calibrated on realistic simulations before its outputs can support cosmological inference.
 
 Deep learning has meanwhile become integral to astronomical data analysis, with applications ranging from image generation and outlier detection to photometric redshifts and deblending \citep{Arcelin2021, Hemmati2022, Sampson2024, Scognamiglio2025}.
@@ -364,7 +365,7 @@ and the ellipticity components are
     \label{eq:ellipticity}
 \end{equation}
 Native NISP positions are expressed in target-pixel units so that the weight has the same angular size at both samplings.
-A measurement succeeds when the aperture is fully covered, the weighted flux is positive, and the second-moment matrix is positive definite.
+These moments can always be computed; we call a measurement successful when the aperture is fully covered by valid pixels, the weighted flux is positive, and the second-moment matrix is positive definite, and reject it otherwise.
 Negative pixels remain in the sums.
 
 \subsection{Adaptive moments}
@@ -501,6 +502,9 @@ Neither family recovers the full observed fine-scale power.
 \end{figure*}
 
 Of the 2118 validation galaxies, fixed-moment measurements (successful as defined in Sect.~\ref{sc:fixed_moments}) succeed for 1662 in the JWST reference, 1741 in native NISP, and 1786 in the ResNet reconstruction; adaptive-moment measurements (Sect.~\ref{sc:adaptive_moments}) succeed for 1767, 1685, and 1742, respectively.
+Most fixed-moment rejections in the JWST reference (273 of 456) are apertures not fully covered by valid pixels, which is unrelated to the galaxy.
+The others have a non-positive flux or a second-moment matrix that is not positive definite: 183 of the 1845 galaxies with complete apertures in JWST, 230 of 1971 in native NISP, and 59 of 1845 in ResNet.
+All of these have S/N $<10$, where noise within the fixed $0\farcs6$ weight dominates the second moments.
 Each comparison uses only galaxies measured successfully in every image being compared, which we call the common sample (Sect.~\ref{sc:paired}).
 This gives 1446 galaxies for fixed moments and 1498 for adaptive moments.
 For fixed moments the limiting factor is the JWST reference, and for adaptive moments it is native NISP.
@@ -519,7 +523,7 @@ These exceed the 19\% RMSE reduction, so the remaining RMSE is increasingly set 
 Across the 21 measurement variations of Sect.~\ref{sc:robustness_method}, ResNet retains lower shape RMSE than native NISP in every case.
 On the 1098 galaxies measurable in all variations, the nominal reduction is 19.0\% (RMSE 0.154 to 0.125) and the variations span 8.2\% to 25.0\%.
 Background offsets have the largest effect: subtracting 0.1 outer-region RMS from the reconstruction lowers its successful measurements from 1786 to 1544 of 2118 and, on each scenario's own common sample, the RMSE reduction from 19.6\% to 10.7\%.
-The size of the improvement depends on the estimator, the background treatment, and which galaxies are retained.
+The size of the improvement depends on the estimator, the background treatment, and which galaxies are retained; moment-based shear estimates are similarly sensitive to how the background is determined \citep{Hoekstra2017}.
 
 \subsection{Shape recovery versus input S/N}
 \label{sc:shape_snr}
@@ -531,6 +535,8 @@ At low S/N the input constrains the shape only weakly, so the fine structure sam
 
 The low-S/N bins are a selected subset: only 29\% of fields enter the fixed-moment comparison and 47\% the adaptive one in the lowest bin, because the comparison requires a successful measurement in every image.
 The trend with S/N is descriptive, since size, brightness, crowding, and redshift also vary between bins.
+Binning instead by the size measured on JWST with adaptive moments, in quartiles with boundaries at $\sigma=0\farcs14$, $0\farcs22$, and $0\farcs31$, the ResNet reduction shows no trend with fixed moments (17--21\% in every quartile), and with adaptive moments it declines from 12\% (8--15\%) in the smallest quartile to 5\% ($-4$ to 12\%) in the largest.
+At S/N $\geq20$ the larger half of the galaxies gains more under both estimators, so this decline is not purely an effect of size.
 
 \begin{figure*}[t]
     \centering
@@ -630,6 +636,15 @@ Both gains have limits: low-S/N shape comparisons include only the subset of gal
 As stated in Sect.~\ref{sc:measurement}, these are comparisons between observed images in different bands, and the cross-band slopes are not multiplicative shear calibration factors.
 Reaching the \Euclid\ requirement on multiplicative bias \citep{Cropper2013} would require a validated treatment of measurement and selection response across realistic morphologies, sizes, noise, blends, and spatially varying PSFs.
 That calibration is sensitive to the assumed galaxy morphologies \citep{EP-Jansen}, which matters even more for a learned reconstruction, because its output depends on the training population as well as on the input image.
+A response below unity is not in itself the obstacle, since a known bias can be calibrated; what matters is how strongly the bias depends on imperfectly known quantities \citep{Hoekstra2017}.
+The ResNet response ranges from 0.57 to 0.92 over the sizes and S/N values of Fig.~\ref{fig:shear_response} and, unlike the native response, changes with S/N at fixed size.
+
+The instrument may set a more fundamental limit.
+Unlike VIS, NISP was not designed for shape measurement.
+The sensitivity of measured shapes to errors in the PSF model scales with the square of the ratio of PSF size to galaxy size \citep{PaulinHenriksson2008, Massey2013}, and the NISP PSF is roughly three times broader than that of VIS.
+No NISP PSF model has been validated at the accuracy needed for weak lensing, and the PSF may vary with time in ways that have not been characterised.
+Our networks and simulations use stacked images and the four supplied stack PSFs, and so do not address these effects.
+Knowledge of the PSF could therefore prove prohibitive for cosmic shear with NISP, while being less restrictive for galaxy morphology or deblending.
 
 The scope of the sample also limits the conclusions. 
 Our galaxies lie in one COSMOS field and satisfy F814W $<25$ and $\zph<3$, so the results do not yet demonstrate performance on the optically fainter population.
@@ -647,7 +662,7 @@ In summary, learned reconstruction improves the fidelity of NISP imaging to the 
 Residual networks give lower image errors and stronger spatial correlation than the tested diffusion model, and the original ResNet reduces the observed ellipticity-component RMSE by approximately 19\% with fixed weighted moments and 11\% with adaptive moments.
 Independent training runs reproduce its image errors, and controlled simulations show increased shear response for compact galaxies under the NISP effective PSFs.
 These results support ResNet as a practical starting point for extracting more structural information from NISP imaging across the \Euclid\ survey.
-Realistic simulations of instrumental, noise, and selection effects are the next steps towards using these reconstructions for morphological and weak lensing science.
+A characterisation of the NISP PSF and realistic simulations of noise and selection effects are the next steps towards using these reconstructions for morphological and weak lensing science.
 
 \section*{Data and code availability}
 
